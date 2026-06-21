@@ -9,6 +9,7 @@ import {
   ChevronUp,
   ExternalLink,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { experienceData } from "./experienceData";
 
 const Experience: React.FC = () => {
@@ -88,14 +89,14 @@ const Experience: React.FC = () => {
         />
         <SummaryCard
           icon={<Calendar className="w-5 h-5" />}
-          label="years of Experience"
-          value={"1.5+"}
+          label="Years of Experience"
+          value={"2+"}
           bg="bg-green-50"
         />
         <SummaryCard
           icon={<MapPin className="w-5 h-5" />}
-          label="Companies"
-          value={"1"}
+          label="Organizations"
+          value={experienceData.length}
           bg="bg-yellow-50"
         />
       </motion.div>
@@ -107,8 +108,8 @@ const Experience: React.FC = () => {
             <h3 className="text-xl md:text-2xl font-bold border-b-4 border-black inline-block">
               Current Position
             </h3>
-            <div className="px-2 py-1 bg-gray-300 border-2 border-black text-sm font-bold">
-              COMPLETED
+            <div className="px-2 py-1 bg-green-300 border-2 border-black text-sm font-bold">
+              CURRENT
             </div>
           </div>
 
@@ -161,12 +162,12 @@ const Experience: React.FC = () => {
         <p className="text-lg mb-6 max-w-2xl mx-auto">
           Let’s talk about how I can contribute to your team or project.
         </p>
-        <a
-          href="/contact"
+        <Link
+          to="/contact"
           className="inline-flex items-center gap-2 border-4 border-black bg-black text-white px-6 py-3 font-bold hover:bg-white hover:text-black transition-colors"
         >
           Get in Touch <ArrowRight className="w-5 h-5" />
-        </a>
+        </Link>
       </motion.div>
     </motion.div>
   );

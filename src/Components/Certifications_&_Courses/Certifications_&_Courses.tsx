@@ -45,6 +45,12 @@ const CertificationsAndCourses: React.FC = () => {
             imageSrc,
           } = course;
 
+          // Skip placeholder/broken image URLs and render a clean fallback.
+          const hasImage =
+            !!imageSrc &&
+            !imageSrc.startsWith("https://your-link") &&
+            !imageSrc.includes("via.placeholder");
+
           return (
             <motion.div
               key={`${name}-${index}`}
@@ -100,25 +106,24 @@ const CertificationsAndCourses: React.FC = () => {
 
               {/* Right - Certificate Image */}
               <div className="p-4 border-t-4 md:border-t-0 md:border-l-4 border-black bg-yellow-100 flex items-center justify-center">
-                {imageSrc ? (
+                {hasImage ? (
                   <img
                     src={imageSrc}
                     alt={name}
-                    className="w-full object-contain border-2 border-black 
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full object-contain border-2 border-black
                       h-64 sm:h-72 md:h-80 lg:h-[24rem] xl:h-[28rem]"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).onerror = null;
-                      (e.currentTarget as HTMLImageElement).src =
-                        "https://via.placeholder.com/700x400?text=No+Image";
-                      console.warn(
-                        "Image failed to load, replaced with placeholder:",
-                        imageSrc
-                      );
-                    }}
                   />
                 ) : (
-                  <div className="w-full h-64 sm:h-72 md:h-80 flex items-center justify-center text-gray-600 border-2 border-black">
-                    Image not available
+                  <div className="w-full h-64 sm:h-72 md:h-80 flex flex-col items-center justify-center gap-2 border-2 border-black bg-white text-center">
+                    <span className="text-5xl">📜</span>
+                    <span className="px-4 font-bold text-gray-700">{name}</span>
+                    {certificateUrl && (
+                      <span className="text-xs font-semibold text-gray-500">
+                        View certificate →
+                      </span>
+                    )}
                   </div>
                 )}
               </div>

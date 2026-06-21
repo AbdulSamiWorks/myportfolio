@@ -1,162 +1,109 @@
-"use client";
-
 import React, { useRef } from "react";
-import { Hash, Plus, Star, MapPin, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Brain, Bot, Code2, Workflow, Database, FlaskConical, ArrowRight } from "lucide-react";
 import { motion, useInView } from "framer-motion";
+import { METRICS } from "../../lib/site";
+
+const services = [
+  {
+    icon: Brain,
+    title: "AI / ML Engineering",
+    description:
+      "Designing and training deep-learning models — computer vision, NLP, and model optimization with PyTorch and TensorFlow.",
+  },
+  {
+    icon: Bot,
+    title: "LLM & RAG Systems",
+    description:
+      "Production RAG pipelines, AI agents, and LLM apps using LangChain, vector databases, and prompt orchestration.",
+  },
+  {
+    icon: FlaskConical,
+    title: "Applied Research",
+    description:
+      "Federated and privacy-preserving ML, experiment design, evaluation, and writing up results for publication.",
+  },
+  {
+    icon: Code2,
+    title: "Full-Stack Web Apps",
+    description:
+      "End-to-end web applications with React, Next.js, Node.js, and FastAPI — from UI to API to deployment.",
+  },
+  {
+    icon: Workflow,
+    title: "API Design & Integration",
+    description:
+      "RESTful APIs, third-party integrations, and serving ML models behind clean, well-documented endpoints.",
+  },
+  {
+    icon: Database,
+    title: "Data & Cloud",
+    description:
+      "Postgres/Supabase/MongoDB data layers, Dockerized services, and deployment on Vercel, AWS, and GCP.",
+  },
+];
 
 const ServicesGrid: React.FC = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
 
-  const services = [
-    {
-      icon: Star,
-      title: "Frontend Development",
-      description:
-        "Crafting responsive, interactive, and modern web applications using HTML, CSS, JavaScript, TypeScript, React.js, Next.js, and TailwindCSS.",
-    },
-    {
-      icon: Hash,
-      title: "Backend Development",
-      description:
-        "Building robust and scalable backend solutions using Node.js, Express.js, and modern server-side libraries.",
-    },
-    {
-      icon: MapPin,
-      title: "Database Management",
-      description:
-        "Designing and managing databases with MongoDB, Supabase, and PostgreSQL to ensure data integrity and performance.",
-    },
-    {
-      icon: Plus,
-      title: "API Development & Integration",
-      description:
-        "Creating and integrating RESTful and GraphQL APIs for seamless communication between services and applications.",
-    },
-    {
-      icon: Hash,
-      title: "UI/UX Implementation",
-      description:
-        "Delivering visually appealing and user-centric interfaces with expertise in TailwindCSS and ShadCN components.",
-    },
-    {
-      icon: Star,
-      title: "Custom Libraries & Frameworks",
-      description:
-        "Utilizing and integrating third-party libraries to enhance functionality and streamline development workflows.",
-    },
-  ];
-
-  const containerVariants = {
+  const container = {
     hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
+    visible: { opacity: 1, transition: { staggerChildren: 0.08 } },
   };
-
-  const itemVariants = {
+  const item = {
     hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-      },
-    },
+    visible: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 100 } },
   };
 
   return (
-    <div className="font-codefont bg-[#FEFFF0] w-full mx-auto p-10 md:px-36 py-28">
-      <motion.div
-        ref={ref}
-        className="relative"
-        initial="hidden"
-        animate={isInView ? "visible" : "hidden"}
-        variants={containerVariants}
-      >
+    <div className="font-codefont w-full bg-cream px-6 pb-24 pt-28 md:px-16 md:pt-32">
+      <motion.div ref={ref} initial="hidden" animate={isInView ? "visible" : "hidden"} variants={container} className="mx-auto max-w-7xl">
         {/* Header */}
-        <motion.div className="mb-12" variants={itemVariants}>
-          <h2 className="text-4xl font-black mb-2 inline-block border-b-4 border-black">
-            Services I Provide
+        <motion.div variants={item} className="mb-12">
+          <h2 className="text-4xl font-black md:text-5xl">
+            <span className="heading-underline">How I can help</span>
           </h2>
-          <span className="ml-2 text-4xl">🚀</span>
-          <p className="text-xl font-bold">
-            Empowering projects with 100% commitment and expertise.
+          <p className="mt-4 max-w-2xl text-lg text-gray-700">
+            From research prototypes to shipped products — here's where I add value.
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-[200px_1fr] gap-28">
+        <div className="grid gap-12 md:grid-cols-[200px_1fr]">
           {/* Stats */}
-          <div className="space-y-8">
-            <motion.div
-              className="border-4 border-black p-4 bg-[#FEFFF0] transition ease-in-out duration-400 hover:scale-100 hover:border-black hover:shadow-[5px_5px_0px_0px_rgb(0,0,0)]"
-              variants={itemVariants}
-            >
-              <div className="text-4xl font-black">10+</div>
-              <div className="font-bold">Projects</div>
-            </motion.div>
-            <motion.div
-              className="border-4 border-black p-4 bg-[#FEFFF0] transition ease-in-out duration-400 hover:scale-100 hover:border-black hover:shadow-[5px_5px_0px_0px_rgb(0,0,0)]"
-              variants={itemVariants}
-            >
-              <div className="text-4xl font-black">400+</div>
-              <div className="font-bold">Users Impacted</div>
-            </motion.div>
+          <div className="space-y-6">
+            {METRICS.slice(0, 2).map((m) => (
+              <motion.div key={m.label} variants={item} className="neo-card neo-card-hover p-5">
+                <div className="text-4xl font-black">{m.value}</div>
+                <div className="font-bold text-gray-600">{m.label}</div>
+              </motion.div>
+            ))}
           </div>
 
-          {/* Services Grid */}
-          <motion.div
-            className="grid md:grid-cols-2 gap-6"
-            variants={containerVariants}
-          >
-            {services.map((service, index) => (
-              <motion.div
-                key={index}
-                className="group relative bg-[#FEFFF0] border-4 border-black p-6 transition ease-in-out duration-400 hover:scale-100 hover:border-black hover:shadow-[5px_5px_0px_0px_rgb(0,0,0)]"
-                variants={itemVariants}
-              >
-                {/* Icon */}
-                <div className="mb-4">
-                  <div className="w-12 h-12 rounded-full border-4 border-black flex items-center justify-center bg-red-200">
-                    <service.icon className="w-6 h-6" />
-                  </div>
+          {/* Services */}
+          <motion.div variants={container} className="grid gap-6 md:grid-cols-2">
+            {services.map((s) => (
+              <motion.div key={s.title} variants={item} className="neo-card neo-card-hover p-6">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border-4 border-black bg-accent-soft">
+                  <s.icon className="h-6 w-6" />
                 </div>
-
-                {/* Content */}
-                <h3 className="text-xl font-bold mb-2">{service.title}</h3>
-                <p className="text-gray-600 mb-4">{service.description}</p>
-
-                <button className="font-bold relative inline-block transition-transform hover:translate-y-1 hover:-translate-x-1 active:translate-x-0 active:translate-y-0">
-                  Learn more
-                  <div className="absolute bottom-0 left-0 w-full border-b-2 border-black" />
-                </button>
+                <h3 className="text-xl font-bold">{s.title}</h3>
+                <p className="mt-2 text-gray-600">{s.description}</p>
               </motion.div>
             ))}
           </motion.div>
         </div>
-      </motion.div>
 
-      {/* CTA */}
-      <motion.div
-        variants={itemVariants}
-        className="border-4 border-black p-6 md:p-8 bg-gradient-to-r from-yellow-100 to-yellow-50 text-center hover:shadow-[5px_5px_0px_0px_rgb(0,0,0)] transition-shadow mt-24"
-      >
-        <h3 className="text-2xl font-bold mb-3">
-          Interested in working together?
-        </h3>
-        <p className="text-lg mb-6 max-w-2xl mx-auto">
-          Let’s talk about how I can contribute to your team or project.
-        </p>
-        <a
-          href="/contact"
-          className="inline-flex items-center gap-2 border-4 border-black bg-black text-white px-6 py-3 font-bold hover:bg-white hover:text-black transition-colors"
-        >
-          Get in Touch <ArrowRight className="w-5 h-5" />
-        </a>
+        {/* CTA */}
+        <motion.div variants={item} className="neo-card mt-20 bg-accent-soft p-8 text-center md:p-10">
+          <h3 className="text-2xl font-black md:text-3xl">Have a project in mind?</h3>
+          <p className="mx-auto mt-3 max-w-2xl text-lg text-gray-700">
+            Let's talk about how I can contribute to your team or product.
+          </p>
+          <Link to="/contact" className="neo-btn mt-6">
+            Get in touch <ArrowRight className="h-5 w-5" />
+          </Link>
+        </motion.div>
       </motion.div>
     </div>
   );

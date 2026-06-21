@@ -26,7 +26,7 @@ I'm **Abdul Sami**, an AI enthusiast and full-stack developer with experience in
 - **Build Tool**: Vite
 - **Animations**: Framer Motion
 - **Version Control**: Git, GitHub
-- **Deployment**: Netlify
+- **Deployment**: Vercel
 
 ---
 
@@ -53,7 +53,7 @@ I'm **Abdul Sami**, an AI enthusiast and full-stack developer with experience in
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/portfolio.git
+git clone https://github.com/AbdulSamiWorks/myportfolio.git
 
 # Navigate into the project
 cd portfolio
@@ -79,14 +79,14 @@ Output will be in the `dist/` folder.
 
 ---
 
-## 🌍 Deployment (Netlify)
+## 🌍 Deployment (Vercel)
 
 1. Push your code to a GitHub repository
-2. Connect Netlify to the repo
+2. Import the repo into Vercel
 3. Set:
 
    * **Build Command**: `npm run build`
-   * **Publish Directory**: `dist`
+   * **Output Directory**: `dist`
 4. Your site will auto-update on every push
 
 ---
@@ -94,10 +94,10 @@ Output will be in the `dist/` folder.
 ## 📫 Connect With Me
 
 * **GitHub**: [AbdulSamiWorks](https://github.com/AbdulSamiWorks)
-* **LinkedIn**: [Abdul Sami](https://linkedin.com/in/abdul-sami35515)
-* **Email**: [Abdul Sami](mailto:abdulsami34421@gmail.com)
-* **Medium**: [@abdulsami](https://medium.com/)
-* **YouTube**: [Abdul Sami YouTube](https://youtube.com/)
+* **LinkedIn**: [Abdul Sami](https://www.linkedin.com/in/abdul-sami-42904125a)
+* **Email**: [abdulsami34421@gmail.com](mailto:abdulsami34421@gmail.com)
+* **Medium**: [@abdulsami34421](https://medium.com/@abdulsami34421)
+* **Peerlist**: [sami7](https://peerlist.io/sami7)
 * **Portfolio**: [Visit Site](https://abdulsamiportfolio.vercel.app/)
 
 ---

@@ -353,7 +353,7 @@ const Events: React.FC = () => {
           </p>
         </div>
         <a
-          href="mailto:tejasnasre120@gmail.com"
+          href="mailto:abdulsami34421@gmail.com"
           className="mt-6 md:mt-0 border-4 border-black bg-white px-8 py-3 font-bold text-lg transition-shadow hover:shadow-[3px_3px_0px_0px_rgb(0,0,0)] hover:bg-yellow-100"
         >
           Let's Talk

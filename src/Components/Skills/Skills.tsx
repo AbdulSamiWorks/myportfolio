@@ -27,12 +27,7 @@ import {
   SiResend,
   SiZod,
 } from "react-icons/si";
-import { TbBrandRust } from "react-icons/tb";
 import { IoSparkles } from "react-icons/io5";
-
-function SiMicrosoftsqlserver() {
-  return null;
-}
 
 const Skills: React.FC = () => {
   const ref = useRef(null);
@@ -105,12 +100,12 @@ const Skills: React.FC = () => {
       { name: "shadcn/ui", icon: <SiShadcnui />, level: "Expert" },
       { name: "Data Visualization", icon: <FaChartBar />, level: "Advanced" },
       { name: "Zod", icon: <SiZod />, level: "Advanced" },
-      { name: "Zustand", icon: <TbBrandRust />, level: "Advanced" },
+      { name: "Zustand", icon: <FaCode />, level: "Advanced" },
     ],
 
     databasesCloud: [
       { name: "MySQL", icon: <SiMysql />, level: "Advanced" },
-      { name: "MS SQL Server", icon: <SiMicrosoftsqlserver />, level: "Advanced" },
+      { name: "MS SQL Server", icon: <FaDatabase />, level: "Advanced" },
       { name: "PostgreSQL", icon: <SiPostgresql />, level: "Advanced" },
       { name: "Supabase", icon: <SiSupabase />, level: "Expert" },
       { name: "AWS", icon: <FaAws />, level: "Proficient" },

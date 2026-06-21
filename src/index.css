@@ -2,19 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background-color: #fefff0;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #fefff0;
+    color: #0a0a0a;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: #facc15;
+    color: #0a0a0a;
+  }
+
+  /* Visible keyboard focus everywhere */
+  :focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #fefff0;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #0a0a0a;
+    border: 3px solid #fefff0;
+    border-radius: 999px;
+  }
 }
 
-@keyframes marquee {
-  0% {
-    transform: translateX(0);
+@layer components {
+  /* ---- Neobrutalist design system ---- */
+  .neo-card {
+    @apply border-4 border-black bg-white transition-all duration-200;
   }
-  100% {
-    transform: translateX(-50%);
+  .neo-card-hover {
+    @apply hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo-lg;
+  }
+
+  .neo-btn {
+    @apply inline-flex items-center justify-center gap-2 border-4 border-black bg-black px-6 py-3 font-bold text-white transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo-lg active:translate-x-0 active:translate-y-0 active:shadow-none;
+  }
+  .neo-btn-outline {
+    @apply inline-flex items-center justify-center gap-2 border-4 border-black bg-cream px-6 py-3 font-bold text-black transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo-lg active:translate-x-0 active:translate-y-0 active:shadow-none;
+  }
+  .neo-btn-accent {
+    @apply inline-flex items-center justify-center gap-2 border-4 border-black bg-accent-soft px-6 py-3 font-bold text-black transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo-lg active:translate-x-0 active:translate-y-0 active:shadow-none;
+  }
+
+  .neo-chip {
+    @apply inline-flex items-center gap-1.5 border-2 border-black bg-white px-3 py-1 text-sm font-semibold;
+  }
+
+  /* Section heading underline accent */
+  .heading-underline {
+    @apply inline-block border-b-4 border-black pb-1;
+  }
+
+  /* Standard page top padding to clear the fixed header */
+  .page-shell {
+    @apply min-h-screen w-full bg-cream px-4 pb-24 pt-28 md:px-8 md:pt-32;
+  }
+  .page-inner {
+    @apply mx-auto w-full max-w-7xl;
   }
 }
 
-.animate-marquee {
-  animation: marquee 30s linear infinite;
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

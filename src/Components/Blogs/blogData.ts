@@ -17,23 +17,4 @@ export const blogsData = [
     publishedAt: "August 2025",
     category: "AI / Machine Learning",
   },
-  {
-    id: 3,
-    title: "Federated Learning Basics",
-    thumbnail: "https://via.placeholder.com/400x300?text=Blog+1",
-    snippet: "An introduction to federated learning and its applications...",
-    url: "https://medium.com/@yourhandle/federated-learning-basics-123456",
-    publishedAt: "August 2025",
-    category: "AI / Machine Learning",
-  },
-  {
-    id: 4,
-    title: "How to Build Decentralized Apps",
-    thumbnail: "https://via.placeholder.com/400x300?text=Blog+2",
-    snippet: "A step-by-step guide to building decentralized applications...",
-    url: "https://medium.com/@yourhandle/decentralized-apps-7891011",
-    publishedAt: "July 2025",
-    category: "Blockchain",
-  },
-  // more blog objects...
 ];

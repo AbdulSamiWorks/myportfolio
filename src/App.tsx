@@ -2,98 +2,63 @@ import React from "react";
 import Home from "./Pages/Home";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { Brain, Code2, FlaskConical, ArrowUpRight } from "lucide-react";
+
+const focus = [
+  {
+    icon: Brain,
+    title: "Applied AI / ML",
+    desc: "LLM & RAG systems, AI agents, computer vision, and model optimization.",
+    to: "/projects",
+  },
+  {
+    icon: FlaskConical,
+    title: "AI Research",
+    desc: "Federated Learning, NLP, and privacy-preserving ML — published in IEEE Access.",
+    to: "/research",
+  },
+  {
+    icon: Code2,
+    title: "Full-Stack Engineering",
+    desc: "Production web apps with React, Next.js, Node.js, and FastAPI.",
+    to: "/experience",
+  },
+];
 
 const App: React.FC = () => {
-  const sectionVariants = {
-    hidden: { opacity: 0, y: 50 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6 },
-    },
-  };
-
   return (
     <>
       <Home />
 
-      <div className="font-codefont bg-[#FEFFF0] w-full mx-auto p-10 md:px-36 py-20">
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={sectionVariants}
-          className="grid md:grid-cols-3 gap-6"
-        >
-          <Link to="/services" className="group relative">
-            <div className="border-4 border-black p-6 bg-[#FEFFF0] h-full hover:shadow-[5px_5px_0px_0px_rgb(0,0,0)] transition duration-300">
-              <h2 className="text-2xl font-bold mb-3">Services</h2>
-              <p className="text-gray-600">
-                Full stack development solutions using modern technologies.
-              </p>
-            </div>
-          </Link>
-
-          <Link to="/skills" className="group relative">
-            <div className="border-4 border-black p-6 bg-[#FEFFF0] h-full hover:shadow-[5px_5px_0px_0px_rgb(0,0,0)] transition duration-300">
-              <h2 className="text-2xl font-bold mb-3">Skills</h2>
-              <p className="text-gray-600">
-                Expertise in frontend, backend, and modern development tools.
-              </p>
-            </div>
-          </Link>
-
-          <Link to="/projects" className="group relative">
-            <div className="border-4 border-black p-6 bg-[#FEFFF0] h-full hover:shadow-[5px_5px_0px_0px_rgb(0,0,0)] transition duration-300">
-              <h2 className="text-2xl font-bold mb-3">Projects</h2>
-              <p className="text-gray-600">
-                Showcase of my latest and greatest work.
-              </p>
-            </div>
-          </Link>
-
-          <Link to="/experience" className="group relative">
-            <div className="border-4 border-black p-6 bg-[#FEFFF0] h-full hover:shadow-[5px_5px_0px_0px_rgb(0,0,0)] transition duration-300">
-              <h2 className="text-2xl font-bold mb-3">Experience</h2>
-              <p className="text-gray-600">My professional journey in tech.</p>
-            </div>
-          </Link>
-
-          <Link to="/events" className="group relative">
-            <div className="border-4 border-black p-6 bg-[#FEFFF0] h-full hover:shadow-[5px_5px_0px_0px_rgb(0,0,0)] transition duration-300">
-              <h2 className="text-2xl font-bold mb-3">Events</h2>
-              <p className="text-gray-600">
-                Tech events I've attended and organized.
-              </p>
-            </div>
-          </Link>
-
-          <Link to="/certificationsAndCourses" className="group relative">
-            <div className="border-4 border-black p-6 bg-[#FEFFF0] h-full hover:shadow-[5px_5px_0px_0px_rgb(0,0,0)] transition duration-300">
-              <h2 className="text-2xl font-bold mb-3">Certifications</h2>
-              <p className="text-gray-600">
-                Verified skills and courses I’ve completed.
-              </p>
-            </div>
-          </Link>
-          <Link to="/blogs" className="group relative">
-            <div className="border-4 border-black p-6 bg-[#FEFFF0] h-full hover:shadow-[5px_5px_0px_0px_rgb(0,0,0)] transition duration-300">
-              <h2 className="text-2xl font-bold mb-3">Blog Articles</h2>
-              <p className="text-gray-600">
-                Insights, tutorials, and stories from my tech journey.
-              </p>
-            </div>
-          </Link>
-
-          <Link to="/contact" className="group relative">
-            <div className="border-4 border-black p-6 bg-[#FEFFF0] h-full hover:shadow-[5px_5px_0px_0px_rgb(0,0,0)] transition duration-300">
-              <h2 className="text-2xl font-bold mb-3">Contact</h2>
-              <p className="text-gray-600">
-                Let's work together on your next project.
-              </p>
-            </div>
-          </Link>
-        </motion.div>
-      </div>
+      <section className="bg-cream px-4 pb-24 md:px-8">
+        <div className="mx-auto max-w-7xl">
+          <h2 className="mb-10 text-3xl font-black md:text-4xl">
+            <span className="heading-underline">What I do</span>
+          </h2>
+          <div className="grid gap-6 md:grid-cols-3">
+            {focus.map((f, i) => (
+              <motion.div
+                key={f.title}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+              >
+                <Link to={f.to} className="neo-card neo-card-hover group block h-full p-7">
+                  <div className="mb-4 flex h-14 w-14 items-center justify-center border-4 border-black bg-accent-soft">
+                    <f.icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="flex items-center gap-1 text-xl font-bold">
+                    {f.title}
+                    <ArrowUpRight className="h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100" />
+                  </h3>
+                  <p className="mt-2 text-gray-600">{f.desc}</p>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
     </>
   );
 };
