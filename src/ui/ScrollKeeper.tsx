@@ -1,36 +1,78 @@
-import { useEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLocation, useNavigationType } from "react-router-dom";
 
 const WAIT_FOR_PAGE_MS = 1500;
 
+/** How far down each page of this visit was, so Back can return there. */
+const left = new Map<string, number>();
+
+/** Runs in the same moment the page changes. React only warns about it while building. */
+const useAtOnce = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 /**
- * New pages start at the top, and links like /about#skills land on the section.
- * The focus moves along, so a screen reader or the Tab key starts in the new page.
+ * New pages start at the top, links like /about#skills land on the section, and
+ * Back returns to the exact spot. The focus moves along, so a screen reader or
+ * the Tab key starts in the new page.
  */
 export function ScrollKeeper() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
+  const how = useNavigationType();
   const lastPage = useRef("");
+
+  // The browser would also try to return, and the two get in each other's way. A
+  // reload starts a new visit, so that one is the browser's again.
+  useEffect(() => {
+    const ours = () => (window.history.scrollRestoration = "manual");
+    const theirs = () => (window.history.scrollRestoration = "auto");
+    ours();
+    window.addEventListener("pagehide", theirs);
+    window.addEventListener("pageshow", ours);
+    return () => {
+      theirs();
+      window.removeEventListener("pagehide", theirs);
+      window.removeEventListener("pageshow", ours);
+    };
+  }, []);
+
+  // At once, because the browser moves the page a little while the next one comes in.
+  useAtOnce(() => {
+    const remember = () => left.set(key, window.scrollY);
+    if (!left.has(key)) remember();
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => window.removeEventListener("scroll", remember);
+  }, [key]);
 
   useEffect(() => {
     const samePage = lastPage.current === pathname;
     const arrived = lastPage.current === "";
     lastPage.current = pathname;
+    const spot = how === "POP" && !arrived ? left.get(key) : undefined;
+
     if (!samePage && !arrived) document.getElementById("main")?.focus({ preventScroll: true });
-    if (!hash) {
-      window.scrollTo({ top: 0, behavior: "instant" });
+    if (spot === undefined && !hash) {
+      if (!samePage && !arrived) window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
+
+    const go = (): boolean => {
+      if (spot !== undefined) {
+        if (document.documentElement.scrollHeight < spot + window.innerHeight) return false;
+        window.scrollTo({ top: spot, behavior: "instant" });
+        return true;
+      }
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      target?.scrollIntoView({ behavior: samePage ? "auto" : "instant" });
+      return target !== null;
+    };
+    // The page may still be loading, so try for a moment.
     const started = performance.now();
     let frame = 0;
-    // The section may still be loading, so look for it for a moment.
-    const look = () => {
-      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-      if (target) target.scrollIntoView({ behavior: samePage ? "auto" : "instant" });
-      else if (performance.now() - started < WAIT_FOR_PAGE_MS) frame = requestAnimationFrame(look);
+    const attempt = () => {
+      if (!go() && performance.now() - started < WAIT_FOR_PAGE_MS) frame = requestAnimationFrame(attempt);
     };
-    look();
+    attempt();
     return () => cancelAnimationFrame(frame);
-  }, [pathname, hash]);
+  }, [pathname, hash, key, how]);
 
   return null;
 }

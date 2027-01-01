@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { PAGES } from "../content/pages.ts";
 import { PROJECTS, SMALL_PROJECTS } from "../content/work.ts";
@@ -27,9 +28,9 @@ export default function Work() {
         {/* On a phone this is one row to swipe, so nobody has to scroll past everything. */}
         <nav aria-label="On this page" className="swipe-row mt-6">
           {parts.map(({ id, label }) => (
-            <a key={id} href={`#${id}`} className="chip shrink-0">
+            <Link key={id} to={`#${id}`} className="chip shrink-0">
               {label}
-            </a>
+            </Link>
           ))}
         </nav>
 
