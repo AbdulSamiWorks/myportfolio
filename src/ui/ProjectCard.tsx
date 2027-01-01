@@ -69,7 +69,13 @@ export function ProjectCard({ project, full = false }: { project: Project; full?
                 </li>
               ))}
             </ol>
-            <p className="mt-6 text-soft">
+            {project.limit && (
+              <>
+                <h3 className="mt-7 font-semibold">Where it stops</h3>
+                <p className="mt-1.5 leading-relaxed text-soft">{project.limit}</p>
+              </>
+            )}
+            <p className="mt-7 text-soft">
               <span className="font-semibold text-ink">Made with</span> {project.stack.join(", ")}.
             </p>
           </>

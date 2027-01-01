@@ -14,6 +14,8 @@ export interface Project {
   decisions: { problem: string; decision: string }[];
   /** The way it works, in order. Shown on the work page. */
   steps: string[];
+  /** What it can't do. Someone who built it knows, and a careful reader will ask. */
+  limit?: string;
   /** Short facts. Only things that can be checked. */
   proof: string[];
   stack: string[];
@@ -36,7 +38,7 @@ export const PROJECTS: Project[] = [
       {
         problem: "“It seems good” is not a test.",
         decision:
-          "I ran 750+ legal questions through it and through six open-source models, and scored every answer.",
+          "I ran 750+ legal questions through it and through six open-source models, and compared every answer: its wording, its meaning, and whether it points to Pakistani law at all.",
       },
     ],
     steps: [
@@ -45,6 +47,8 @@ export const PROJECTS: Project[] = [
       "A question pulls the four passages closest to it in meaning.",
       "GPT-4o mini writes the answer from them: the act, the section, the punishment, then a plain explanation in English and Urdu.",
     ],
+    limit:
+      "It only knows the acts I gave it, so a new amendment has to be added by hand. It explains the law and names the section. It doesn't replace a lawyer.",
     proof: ["130+ users", "750+ test questions", "Built alone"],
     stack: ["Python", "LangChain", "Qdrant", "GPT-4o mini", "Ollama"],
     links: [{ label: "Read the code", href: "https://github.com/AbdulSamiWorks/Pak-Law-gpt" }],
@@ -101,6 +105,8 @@ export const PROJECTS: Project[] = [
       "Answers are kept on the phone and sent until the server confirms them.",
       "Multiple choice marks itself. Written answers wait for the teacher, who then releases the results.",
     ],
+    limit:
+      "No website can stop a second phone from photographing the screen. So the app notices when a student leaves the page, and makes leaving costly.",
     proof: ["79 API endpoints", "450+ tests", "Strict TypeScript throughout"],
     stack: ["TypeScript", "React", "Express", "SQLite / Turso", "Zod"],
     links: [{ label: "Read the code", href: "https://github.com/AbdulSamiWorks/Exam-Room" }],
@@ -129,6 +135,8 @@ export const PROJECTS: Project[] = [
       "Only the trained weights are combined, by a server or straight between the clients.",
       "The combined model goes back out, and the next round starts.",
     ],
+    limit:
+      "It was tested on a public set of eye scans, split to act like five places. It hasn't been tried in a working hospital.",
     proof: ["99%+ accuracy", "5 clients", "Published in PeerJ Computer Science"],
     stack: ["PyTorch", "Flower", "Swin Transformer", "ODIR-5K"],
     links: [
@@ -201,7 +209,7 @@ export const SMALL_PROJECTS: SmallProject[] = [
   },
   {
     name: "This website",
-    what: "Hand-built, with a neural network and a weather system inside.",
+    what: "Built by hand. It reads job posts, trains a small neural network and follows the weather.",
     stack: "React, TypeScript, Tailwind",
     link: { label: "Code", href: "https://github.com/AbdulSamiWorks/myportfolio" },
   },

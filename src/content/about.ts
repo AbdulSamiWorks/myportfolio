@@ -99,7 +99,7 @@ export const HABITS: { id: "test" | "offline" | "private"; title: string; text: 
   {
     id: "test",
     title: "I test before I trust",
-    text: "Before I trusted my legal assistant, I gave it 750+ legal questions and scored every answer.",
+    text: "Before I trusted my legal assistant, I gave it 750+ legal questions and compared every answer with six other models.",
     to: "/projects#pak-law-ai",
     link: "See Pak-Law AI",
   },
