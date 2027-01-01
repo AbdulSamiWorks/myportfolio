@@ -2,115 +2,49 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>Abdul Sami — AI Researcher & Full-Stack Developer</title>
-    <meta
-      name="description"
-      content="Abdul Sami is an AI researcher and full-stack developer specializing in Federated Learning, NLP, and RAG/LLM systems. IEEE Access published. Building privacy-preserving AI and modern web applications."
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%TITLE%</title>
+    <meta name="description" content="%DESCRIPTION%" />
     <meta name="author" content="Abdul Sami" />
-    <meta
-      name="keywords"
-      content="Abdul Sami, AI Researcher, Federated Learning, NLP, RAG, LLM, Machine Learning, Full Stack Developer, MERN, React, Pakistan, IEEE Access"
-    />
-    <link rel="canonical" href="https://abdulsami.xyz/" />
     <meta name="theme-color" content="#FEFFF0" />
-    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="%PAGE_URL%" />
 
-    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Abdul Sami" />
-    <meta property="og:url" content="https://abdulsami.xyz/" />
+    <meta property="og:url" content="%PAGE_URL%" />
+    <meta property="og:title" content="%TITLE%" />
+    <meta property="og:description" content="%DESCRIPTION%" />
+    <meta property="og:image" content="%SITE_URL%/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta
-      property="og:title"
-      content="Abdul Sami — AI Researcher & Full-Stack Developer"
+      property="og:image:alt"
+      content="Abdul Sami, AI engineer. I build AI that reads law, sees disease and draws designs."
     />
-    <meta
-      property="og:description"
-      content="Federated Learning & NLP researcher (IEEE Access) and full-stack engineer. Privacy-preserving AI and modern web apps."
-    />
-    <meta
-      property="og:image"
-      content="https://res.cloudinary.com/dtf5nwiic/image/upload/v1752760967/sami_axhpjt.jpg"
-    />
-
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Abdul Sami — AI Researcher & Full-Stack Developer" />
-    <meta
-      name="twitter:description"
-      content="Federated Learning & NLP researcher (IEEE Access) and full-stack engineer."
-    />
-    <meta
-      name="twitter:image"
-      content="https://res.cloudinary.com/dtf5nwiic/image/upload/v1752760967/sami_axhpjt.jpg"
-    />
+    <meta name="twitter:title" content="%TITLE%" />
+    <meta name="twitter:description" content="%DESCRIPTION%" />
+    <meta name="twitter:image" content="%SITE_URL%/og.png" />
 
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="https://res.cloudinary.com/dtf5nwiic/image/upload/w_1000,c_fill,ar_1:1,g_auto,r_max,bo_5px_solid_red,b_rgb:262c35/v1753203551/AI_logo_qlcmxa.webp"
-    />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
-      rel="stylesheet"
-    />
-
-    <!-- Structured data: helps Google rich results + AI answer engines (GEO) -->
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Abdul Sami",
-        "url": "https://abdulsami.xyz/",
-        "image": "https://res.cloudinary.com/dtf5nwiic/image/upload/v1752760967/sami_axhpjt.jpg",
-        "jobTitle": "AI Researcher & Full-Stack Developer",
-        "description": "AI researcher and full-stack developer specializing in Federated Learning, NLP, and RAG/LLM systems. Published in IEEE Access.",
-        "knowsAbout": [
-          "Federated Learning",
-          "Natural Language Processing",
-          "Large Language Models",
-          "Retrieval-Augmented Generation",
-          "Computer Vision",
-          "MERN Stack",
-          "React",
-          "Python",
-          "PyTorch"
-        ],
-        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Iqra University" },
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Islamabad",
-          "addressCountry": "PK"
-        },
-        "sameAs": [
-          "https://github.com/AbdulSamiWorks",
-          "https://www.linkedin.com/in/abdul-sami-42904125a",
-          "https://medium.com/@abdulsami34421",
-          "https://peerlist.io/sami7"
-        ]
-      }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "ScholarlyArticle",
-        "headline": "Privacy-Preserving Sarcasm Detection using Attention-Enhanced BiLSTM under Federated Learning",
-        "author": { "@type": "Person", "name": "Abdul Sami" },
-        "publisher": { "@type": "Organization", "name": "IEEE Access" },
-        "isPartOf": { "@type": "Periodical", "name": "IEEE Access" },
-        "datePublished": "2024",
-        "url": "https://ieeexplore.ieee.org/abstract/document/10810407"
-      }
+      %STRUCTURED_DATA%
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="max-width: 40rem; margin: 4rem auto; padding: 0 1rem; font: 1.1rem/1.6 sans-serif">
+        <strong>Abdul Sami, AI engineer in Islamabad.</strong> This page needs JavaScript. You can
+        still read my <a href="/Abdul-Sami-Resume.pdf">résumé</a>, see my code on
+        <a href="https://github.com/AbdulSamiWorks">GitHub</a>, or email me at
+        <a href="mailto:abdulsami34421@gmail.com">abdulsami34421@gmail.com</a>.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

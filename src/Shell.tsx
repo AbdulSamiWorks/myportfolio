@@ -1,0 +1,34 @@
+import { Suspense } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { SeasonLayer } from "./season/SeasonLayer.tsx";
+import { Closing } from "./ui/Closing.tsx";
+import { Footer } from "./ui/Footer.tsx";
+import { Header } from "./ui/Header.tsx";
+import { ScrollKeeper } from "./ui/ScrollKeeper.tsx";
+
+/** These pages are already about getting in touch. */
+const WITHOUT_CLOSING = new Set(["/contact", "/linktree"]);
+
+export function Shell() {
+  const { pathname } = useLocation();
+  return (
+    <>
+      <ScrollKeeper />
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:border-4 focus:border-ink focus:bg-sun focus:px-4 focus:py-2 focus:font-bold"
+      >
+        Skip to the content
+      </a>
+      <Header />
+      <main id="main" className="min-h-[80vh]">
+        <Suspense fallback={<div className="min-h-screen" />}>
+          <Outlet />
+        </Suspense>
+      </main>
+      {!WITHOUT_CLOSING.has(pathname) && <Closing />}
+      <Footer />
+      <SeasonLayer />
+    </>
+  );
+}

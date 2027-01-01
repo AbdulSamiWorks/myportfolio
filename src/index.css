@@ -1,17 +1,47 @@
+@import "@fontsource-variable/space-grotesk/wght.css";
+@import "@fontsource/dela-gothic-one/latin-400.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* The Urdu alphabet and nothing else. Loads only when someone switches to Urdu. */
+@font-face {
+  font-family: "Noto Nastaliq Urdu Subset";
+  src: url("./fonts/noto-nastaliq-urdu-subset.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 7rem;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background-color: #fefff0;
-    color: #0a0a0a;
+    @apply bg-cream font-sans text-ink;
+    font-size: 1.0625rem;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    accent-color: #2563eb;
+    caret-color: #2563eb;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
   }
 
   ::selection {
@@ -19,15 +49,21 @@
     color: #0a0a0a;
   }
 
-  /* Visible keyboard focus everywhere */
   :focus-visible {
-    outline: 3px solid #2563eb;
-    outline-offset: 2px;
+    outline: 4px solid #2563eb;
+    outline-offset: 3px;
   }
 
-  /* Custom scrollbar */
+  .on-ink :focus-visible {
+    outline-color: #facc15;
+  }
+
+  html {
+    scrollbar-color: #0a0a0a #fefff0;
+  }
   ::-webkit-scrollbar {
-    width: 12px;
+    width: 14px;
+    height: 14px;
   }
   ::-webkit-scrollbar-track {
     background: #fefff0;
@@ -35,52 +71,207 @@
   ::-webkit-scrollbar-thumb {
     background: #0a0a0a;
     border: 3px solid #fefff0;
-    border-radius: 999px;
   }
 }
 
 @layer components {
-  /* ---- Neobrutalist design system ---- */
-  .neo-card {
-    @apply border-4 border-black bg-white transition-all duration-200;
-  }
-  .neo-card-hover {
-    @apply hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo-lg;
+  .wrap {
+    @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
   }
 
-  .neo-btn {
-    @apply inline-flex items-center justify-center gap-2 border-4 border-black bg-black px-6 py-3 font-bold text-white transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo-lg active:translate-x-0 active:translate-y-0 active:shadow-none;
+  /* One headline voice, three sizes. */
+  .title-xl {
+    @apply font-display;
+    font-size: clamp(2.3rem, 1.25rem + 3.9vw, 3.6rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
   }
-  .neo-btn-outline {
-    @apply inline-flex items-center justify-center gap-2 border-4 border-black bg-cream px-6 py-3 font-bold text-black transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo-lg active:translate-x-0 active:translate-y-0 active:shadow-none;
+  .title-lg {
+    @apply font-display;
+    font-size: clamp(1.95rem, 1.2rem + 2.8vw, 3.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
   }
-  .neo-btn-accent {
-    @apply inline-flex items-center justify-center gap-2 border-4 border-black bg-accent-soft px-6 py-3 font-bold text-black transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo-lg active:translate-x-0 active:translate-y-0 active:shadow-none;
+  .title-md {
+    @apply font-display;
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+    line-height: 1.16;
+    letter-spacing: -0.01em;
   }
 
-  .neo-chip {
-    @apply inline-flex items-center gap-1.5 border-2 border-black bg-white px-3 py-1 text-sm font-semibold;
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 border-4 border-ink px-5 py-2.5 font-bold leading-tight;
+    transition:
+      transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1),
+      box-shadow 160ms cubic-bezier(0.2, 0.9, 0.3, 1),
+      background-color 160ms;
+  }
+  .btn:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 0 #0a0a0a;
+  }
+  .btn:active {
+    transform: translate(0, 0);
+    box-shadow: 0 0 0 0 #0a0a0a;
+  }
+  .btn-ink {
+    @apply btn bg-ink text-cream;
+  }
+  .btn-ink:hover {
+    box-shadow: 6px 6px 0 0 #facc15;
+  }
+  .btn-sun {
+    @apply btn bg-sun text-ink;
+  }
+  .btn-plain {
+    @apply btn bg-white text-ink;
   }
 
-  /* Section heading underline accent */
-  .heading-underline {
-    @apply inline-block border-b-4 border-black pb-1;
+  /* Small controls inside the demos. */
+  .chip {
+    @apply inline-flex min-h-10 items-center gap-2 border-[3px] border-ink bg-white px-3 py-1.5 text-[0.95rem] font-bold leading-tight;
+    transition: background-color 140ms;
+  }
+  .chip:hover {
+    @apply bg-sky;
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-current="true"] {
+    @apply bg-ink text-cream;
   }
 
-  /* Standard page top padding to clear the fixed header */
-  .page-shell {
-    @apply min-h-screen w-full bg-cream px-4 pb-24 pt-28 md:px-8 md:pt-32;
+  .link {
+    @apply font-bold underline decoration-[3px] underline-offset-[5px];
+    text-decoration-color: #facc15;
+    transition: text-decoration-color 140ms;
   }
-  .page-inner {
-    @apply mx-auto w-full max-w-7xl;
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* A highlighter pen, not a gradient: one flat swipe behind the words. */
+  .marker {
+    background-image: linear-gradient(var(--marker, #facc15), var(--marker, #facc15));
+    background-repeat: no-repeat;
+    background-position: 0 88%;
+    background-size: 100% 42%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  a.marker {
+    transition: background-size 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  a.marker:hover,
+  a.marker:focus-visible {
+    background-size: 100% 100%;
+    background-position: 0 100%;
+  }
+
+  .sheet {
+    @apply border-4 border-ink bg-white;
+  }
+}
+
+/* ---- Pixel edge: the border between cream and ink sections breaks up into
+   squares, the same squares the eye in the demo is made of. ---- */
+.pixel-edge {
+  display: block;
+  width: 100%;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+/* ---- Selected work: each card slides over the one before it. ---- */
+.stack-card {
+  position: relative;
+}
+@media (min-width: 1024px) and (min-height: 700px) {
+  .stack-card {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
+/* ---- Tools band ---- */
+.band-track {
+  display: flex;
+  width: max-content;
+  animation: band 48s linear infinite;
+}
+.band:hover .band-track {
+  animation-play-state: paused;
+}
+@keyframes band {
+  to {
+    transform: translateX(-50%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  }
+  .band-track {
+    animation: none;
+  }
+}
+
+/* ---- Things that hang from the top bar ---- */
+.twinkle {
+  animation: twinkle 2.2s steps(2, jump-none) infinite;
+}
+@keyframes twinkle {
+  50% {
+    fill: #ffffff;
+  }
+}
+.sway {
+  transform-origin: 0 0;
+  animation: sway 5s ease-in-out infinite;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.turn-slowly {
+  animation: turn 60s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.rain-lines {
+  animation: rain-lines 0.9s linear infinite;
+}
+@keyframes rain-lines {
+  to {
+    transform: translateY(380px);
+  }
+}
+
+/* ---- Certificate viewer ---- */
+.viewer::backdrop {
+  background: rgb(10 10 10 / 0.72);
+}
+.viewer[open] {
+  animation: viewer-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes viewer-in {
+  from {
+    transform: translateY(18px);
+    opacity: 0.4;
   }
 }

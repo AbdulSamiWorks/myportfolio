@@ -1,3 +1,23 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }]
+  "redirects": [
+    { "source": "/skills", "destination": "/about#skills" },
+    { "source": "/experience", "destination": "/about#experience" },
+    { "source": "/events", "destination": "/about#hackathons" },
+    { "source": "/blogs", "destination": "/about#writing" },
+    { "source": "/services", "destination": "/projects" },
+    { "source": "/work", "destination": "/projects" },
+    { "source": "/certificates", "destination": "/certificationsAndCourses" },
+    { "source": "/resume", "destination": "/Abdul-Sami-Resume.pdf" }
+  ],
+  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/" }],
+  "headers": [
+    {
+      "source": "/certificates/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }]
+    },
+    {
+      "source": "/images/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }]
+    }
+  ]
 }

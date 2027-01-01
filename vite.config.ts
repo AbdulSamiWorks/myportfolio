@@ -1,11 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { siteFiles } from "./build/site-files.ts";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), siteFiles()],
   build: {
-    outDir: "dist", // default
+    outDir: "dist",
+    target: "es2020",
   },
-  // Required for GitHub Pages or Vercel to handle client-side routing
-  base: "/", // Or use '/your-repo-name/' for GitHub Pages
 });
