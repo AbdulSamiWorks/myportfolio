@@ -18,6 +18,8 @@ export function ScrollKeeper() {
   const { pathname, hash, key } = useLocation();
   const how = useNavigationType();
   const lastPage = useRef("");
+  /** Sections typed into the address all share one key, so the section counts too. */
+  const place = key + hash;
 
   // The browser would also try to return, and the two get in each other's way. A
   // reload starts a new visit, so that one is the browser's again.
@@ -36,17 +38,19 @@ export function ScrollKeeper() {
 
   // At once, because the browser moves the page a little while the next one comes in.
   useAtOnce(() => {
-    const remember = () => left.set(key, window.scrollY);
-    if (!left.has(key)) remember();
+    const remember = () => left.set(place, window.scrollY);
+    if (!left.has(place)) remember();
     window.addEventListener("scroll", remember, { passive: true });
     return () => window.removeEventListener("scroll", remember);
-  }, [key]);
+  }, [place]);
 
   useEffect(() => {
     const samePage = lastPage.current === pathname;
     const arrived = lastPage.current === "";
     lastPage.current = pathname;
-    const spot = how === "POP" && !arrived ? left.get(key) : undefined;
+    // Someone typed a section into the address. The router didn't make that entry, so it has no number.
+    const typed = hash !== "" && window.history.state?.idx === undefined;
+    const spot = how === "POP" && !arrived && !typed ? left.get(place) : undefined;
 
     if (!samePage && !arrived) document.getElementById("main")?.focus({ preventScroll: true });
     if (spot === undefined && !hash) {
@@ -72,7 +76,7 @@ export function ScrollKeeper() {
     };
     attempt();
     return () => cancelAnimationFrame(frame);
-  }, [pathname, hash, key, how]);
+  }, [pathname, hash, place, how]);
 
   return null;
 }

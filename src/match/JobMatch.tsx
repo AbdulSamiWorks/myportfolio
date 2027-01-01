@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, ExternalLink, FileText, Link2, Mail, PenLine } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ExternalLink, FileText, Link2, Mail, PenLine } from "lucide-react";
 import { SIDES, type Side } from "../content/sides.ts";
 import { SITE } from "../content/site.ts";
 import { useSeen } from "../ui/useSeen.ts";
@@ -177,7 +177,7 @@ function Checker({ side, handed, startEmpty }: { side: Side; handed: string; sta
               {coverage(answer)}
             </h3>
             {answer.have.length > 0 && <p className="mt-1 text-soft">{howSure(answer)}</p>}
-            <Proofs answer={answer} />
+            <Proofs answer={answer} short={isSample} />
             {!isSample && answer.have.length > 0 && (
               <div className="mt-6 flex flex-wrap gap-2.5">
                 <EmailButton side={side} role={roleIn(post)} answer={answer} />
@@ -227,18 +227,34 @@ function howSure({ have }: Answer): string {
   return `You can check ${used} in my work. ${learned} ${learned === 1 ? "is" : "are"} from my résumé or courses.`;
 }
 
-function Proofs({ answer, wide = false }: { answer: Answer; wide?: boolean }) {
+/** How many of them a phone shows for a made-up post. */
+const SHORT = 2;
+
+function Proofs({ answer, wide = false, short = false }: { answer: Answer; wide?: boolean; short?: boolean }) {
   const proofs = useMemo(() => whereToLook(answer.have), [answer]);
+  const [all, setAll] = useState(false);
   const { gaps, years } = answer;
+  const long = short && proofs.length > SHORT + 1;
   return (
     <>
       <ul className={wide ? "grid gap-2.5 sm:gap-4 md:grid-cols-2" : "mt-4 divide-y divide-line border-y border-line"}>
-        {proofs.map((proof) => (
-          <li key={proof.id} className={wide ? "panel px-4 py-3.5 sm:px-5 sm:py-4" : "py-3.5"}>
+        {proofs.map((proof, index) => (
+          <li
+            key={proof.id}
+            className={`${wide ? "panel px-4 py-3.5 sm:px-5 sm:py-4" : "py-3.5"} ${
+              long && !all && index >= SHORT ? "hidden sm:block" : ""
+            }`}
+          >
             <ProofRow proof={proof} />
           </li>
         ))}
       </ul>
+      {long && (
+        <button type="button" className="btn-plain mt-3.5 w-full sm:hidden" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? "Show fewer" : `Show the other ${proofs.length - SHORT}`}
+          <ChevronDown size={18} className={`transition-transform ${all ? "rotate-180" : ""}`} />
+        </button>
+      )}
       {(gaps.length > 0 || years !== null) && (
         <p className="mt-4 leading-relaxed text-soft">
           {gaps.length > 0 && (
