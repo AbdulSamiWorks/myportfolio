@@ -1,20 +1,27 @@
 import { Link } from "react-router-dom";
-import { ExternalLink } from "lucide-react";
+import { ClipboardCheck, ExternalLink, FileSearch, Layers, ScanEye, Shapes, Store, type LucideIcon } from "lucide-react";
 import { PAGES } from "../content/pages.ts";
-import { PROJECTS, SMALL_PROJECTS } from "../content/work.ts";
+import { PROJECTS, SMALL_PROJECTS, type Project } from "../content/work.ts";
 import { PageHead } from "../ui/PageHead.tsx";
 import { Products } from "../ui/Products.tsx";
 import { ProjectCard } from "../ui/ProjectCard.tsx";
 import { SITE } from "../content/site.ts";
 import { useSide } from "../ui/side.ts";
 
+const ICONS: Record<Project["id"], LucideIcon> = {
+  "pak-law-ai": FileSearch,
+  "text-to-design": Layers,
+  "exam-room": ClipboardCheck,
+  "eye-disease": ScanEye,
+};
+
 export default function Work() {
   const { first } = useSide();
   const projects = [...PROJECTS].sort((a, b) => Number(b.id === first) - Number(a.id === first));
   const parts = [
-    ...projects.map(({ id, short }) => ({ id: id as string, label: short })),
-    { id: "products", label: "Live products" },
-    { id: "smaller", label: "Smaller things" },
+    ...projects.map(({ id, short }) => ({ id: id as string, label: short, Icon: ICONS[id] })),
+    { id: "products", label: "Live products", Icon: Store },
+    { id: "smaller", label: "Smaller things", Icon: Shapes },
   ];
   return (
     <>
@@ -25,10 +32,10 @@ export default function Work() {
           Four of them, with the decisions behind each one, the numbers, and something to try.
         </p>
 
-        {/* On a phone this is one row to swipe, so nobody has to scroll past everything. */}
-        <nav aria-label="On this page" className="swipe-row mt-6">
-          {parts.map(({ id, label }) => (
-            <Link key={id} to={`#${id}`} className="chip shrink-0">
+        <nav aria-label="On this page" className="mt-7 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-6">
+          {parts.map(({ id, label, Icon }) => (
+            <Link key={id} to={`#${id}`} className="chip min-h-[3.1rem] rounded-xl sm:gap-2.5">
+              <Icon size={19} className="shrink-0 text-accent" />
               {label}
             </Link>
           ))}

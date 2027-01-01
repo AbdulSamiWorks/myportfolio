@@ -51,15 +51,15 @@ export default function Certificates() {
         </ul>
 
         <h2 className="title-lg mt-14 sm:mt-20">{COURSES.length} single courses</h2>
-        <div className="swipe-row mt-5 sm:mt-6" role="group" aria-label="Filter by topic">
-          <button type="button" className="chip shrink-0" aria-pressed={topic === "all"} onClick={() => choose("all")}>
+        <div className="mt-5 flex flex-wrap gap-2 sm:mt-6" role="group" aria-label="Filter by topic">
+          <button type="button" className="chip" aria-pressed={topic === "all"} onClick={() => choose("all")}>
             All
           </button>
           {TOPICS.map(({ id, label }) => (
             <button
               key={id}
               type="button"
-              className="chip shrink-0"
+              className="chip"
               aria-pressed={topic === id}
               onClick={() => choose(id)}
             >

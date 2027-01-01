@@ -21,6 +21,8 @@ const LEGEND = [
 
 /** An answer with its links can be this much taller than the empty card. */
 const ROOM_FOR_ANSWER = 76;
+/** A little air below a card that won't grow any more. */
+const AIR = 12;
 /** The bar at the top of the page, with a little air. */
 const HEADER = 88;
 
@@ -48,11 +50,12 @@ export function LiveSystem() {
   const card = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
-  /** On a phone the answer would appear below the screen. This brings picture and answer together. */
+  /** The picture can be above the screen, or the answer below it. This brings them together. */
   const bringIntoView = (room = ROOM_FOR_ANSWER) => {
-    const hidden = card.current!.getBoundingClientRect().bottom + room - window.innerHeight;
-    const most = stage.current!.getBoundingClientRect().top - HEADER;
-    if (hidden > 0 && most > 0) window.scrollBy({ top: Math.min(hidden, most) });
+    const above = HEADER - stage.current!.getBoundingClientRect().top;
+    const below = card.current!.getBoundingClientRect().bottom + room - window.innerHeight;
+    if (below > 0 && above < 0) window.scrollBy({ top: Math.min(below, -above) });
+    if (above > 0 && below < 0) window.scrollBy({ top: -Math.min(above, -below) });
   };
 
   const show = async (question: string, find: () => Promise<Reply>) => {
@@ -69,7 +72,11 @@ export function LiveSystem() {
     setAsked({ question, reply, id: send(topicOf(question, reply), reply.found) });
   };
 
-  const submit = (text: string, patience?: number) => {
+  /** One of the questions on the buttons. Words alone get these right, so nobody waits for the rest. */
+  const askExample = (question: string) =>
+    void show(question, async () => ({ ...(await ask(question, 0)), others: [] }));
+
+  const submit = (text: string) => {
     const question = text.trim();
     if (question === "") return;
     if (isJobPost(question)) {
@@ -77,11 +84,11 @@ export function LiveSystem() {
       navigate({ hash: "match" });
       return;
     }
-    void show(question, () => ask(question, patience));
+    void show(question, () => ask(question));
   };
 
   const breakIt = (act: Parameters<typeof change>[0]) => {
-    bringIntoView();
+    bringIntoView(AIR);
     setBroken(true);
     change(act);
   };
@@ -120,21 +127,6 @@ export function LiveSystem() {
 
       <div className="relative mx-auto max-w-[38rem]">
         <AskBox onAsk={submit} />
-        <div className="swipe-row mt-2.5" role="group" aria-label="Questions to try">
-          {EXAMPLES.map((question) => (
-            <button
-              key={question}
-              type="button"
-              className="chip shrink-0"
-              onPointerDown={getReady}
-              // Words alone get these right, so nobody waits for the rest.
-              onClick={() => submit(question, 0)}
-            >
-              {question}
-            </button>
-          ))}
-        </div>
-
         <div ref={card} className="panel mt-3 flex min-h-[8.6rem] flex-col px-4 py-3.5 sm:px-5 sm:py-4" aria-live="polite">
           {broken && report ? (
             <p className="leading-snug">{story(report)}</p>
@@ -145,7 +137,7 @@ export function LiveSystem() {
               onAgain={() => void show(asked.question, () => ask(asked.question))}
               onOther={(id, title) => void show(title, () => open(id))}
               // A long answer can be taller than the room that was made for it.
-              onShown={() => bringIntoView(12)}
+              onShown={() => bringIntoView(AIR)}
             />
           ) : (
             <>
@@ -163,6 +155,20 @@ export function LiveSystem() {
               </ul>
             </>
           )}
+        </div>
+
+        <div className="mt-2.5 grid grid-cols-2 gap-2" role="group" aria-label="Questions to try">
+          {EXAMPLES.map((question) => (
+            <button
+              key={question}
+              type="button"
+              className="chip rounded-xl py-2 text-left"
+              onPointerDown={getReady}
+              onClick={() => askExample(question)}
+            >
+              {question}
+            </button>
+          ))}
         </div>
 
         <div className="mt-2.5 flex flex-wrap gap-2" role="group" aria-label="Try to break it">
