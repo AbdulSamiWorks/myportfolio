@@ -5,6 +5,7 @@ import { SIDES, type Side } from "../content/sides.ts";
 import { SITE } from "../content/site.ts";
 import { useSeen } from "../ui/useSeen.ts";
 import { inWords, isUsed, readPost, roleIn, toAddress, whereToLook, YEARS, type Answer, type Mark, type Proof } from "./match.ts";
+import { useHandedOver } from "./handover.ts";
 import { SAMPLES } from "./samples.ts";
 import { useRequest } from "./useRequest.ts";
 
@@ -21,10 +22,11 @@ const TITLE: Record<Side, string> = {
 export function JobMatch({ side }: { side: Side }) {
   const request = useRequest();
   const [dismissed, setDismissed] = useState(false);
+  const handed = useHandedOver();
 
   return (
     <section id="match" className="wrap pt-16 sm:pt-28">
-      {request && !dismissed ? (
+      {request && !dismissed && !handed ? (
         <>
           <h2 className="title-lg">For {request.name || "your post"}</h2>
           <p className="mb-7 mt-3 max-w-2xl text-lg text-soft sm:mb-9">
@@ -49,7 +51,7 @@ export function JobMatch({ side }: { side: Side }) {
             The skills I can show light up, each with a place to check it. Gaps are named too. Your
             post never leaves your browser.
           </p>
-          <Checker side={side} startEmpty={dismissed} />
+          <Checker key={handed} side={side} handed={handed} startEmpty={dismissed && !handed} />
         </>
       )}
     </section>
@@ -65,9 +67,11 @@ interface Shown {
 /** Kept while someone moves between pages, so Back still shows their post. Only in memory. */
 const lastShown: Partial<Record<Side, Shown>> = {};
 
-function Checker({ side, startEmpty }: { side: Side; startEmpty: boolean }) {
+function Checker({ side, handed, startEmpty }: { side: Side; handed: string; startEmpty: boolean }) {
   const samples = SAMPLES[side];
-  const [{ post, sample }, setShown] = useState<Shown>(() => lastShown[side] ?? { post: samples[0].post, sample: 0 });
+  const [{ post, sample }, setShown] = useState<Shown>(
+    () => (handed ? { post: handed, sample: null } : lastShown[side]) ?? { post: samples[0].post, sample: 0 },
+  );
   const [writing, setWriting] = useState(startEmpty);
   const [draft, setDraft] = useState("");
   const [holder, seen] = useSeen<HTMLDivElement>(0.2);

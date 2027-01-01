@@ -8,6 +8,8 @@ const NAMES = [
   "accent",
   "mid",
   "tint",
+  "two",
+  "three",
   "good",
   "warn",
   "snow",
@@ -27,6 +29,12 @@ export function readLook(): Look {
   return Object.fromEntries(
     NAMES.map((name) => [name, `rgb(${styles.getPropertyValue(`--${name}`).trim().split(/\s+/).join(", ")})`]),
   ) as Look;
+}
+
+/** A colour between two others, `t` of the way. Both are written like rgb(1, 2, 3). */
+export function blend(from: string, to: string, t: number): string {
+  const [a, b] = [from, to].map((color) => color.match(/[\d.]+/g)!.map(Number));
+  return `rgb(${a.slice(0, 3).map((value, index) => Math.round(value + (b[index] - value) * t)).join(", ")})`;
 }
 
 /** Runs when the day's colours change. */
