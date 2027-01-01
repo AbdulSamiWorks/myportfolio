@@ -7,7 +7,7 @@ export default {
   theme: {
     fontFamily: {
       // Its capital I has small bars, so "AI" never reads as "Al".
-      sans: ['"Schibsted Grotesk Variable"', "system-ui", "sans-serif"],
+      sans: ['"Schibsted Grotesk Variable"', '"Stand-in Arial"', '"Stand-in Roboto"', "system-ui", "sans-serif"],
       urdu: ['"Noto Nastaliq Urdu Subset"', '"Noto Nastaliq Urdu"', "serif"],
     },
     extend: {

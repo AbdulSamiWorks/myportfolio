@@ -34,6 +34,10 @@ export interface Layout {
   nodes: Box[];
 }
 
+/** Height for each unit of width. Below 440px wide the picture is taller. index.css switches there too. */
+const NARROW = 440;
+export const SHAPE = { narrow: 1.04, wide: 0.8 } as const;
+
 /** One hospital on top, two beside the eye, two below it. */
 const PLACES: [number, number][] = [
   [0.5, 0],
@@ -44,8 +48,8 @@ const PLACES: [number, number][] = [
 ];
 
 export function layoutFor(width: number): Layout {
-  const narrow = width < 440;
-  const height = Math.round(width * (narrow ? 1.04 : 0.8));
+  const narrow = width < NARROW;
+  const height = Math.round(width * (narrow ? SHAPE.narrow : SHAPE.wide));
   const node = narrow ? { width: 84, height: 68 } : { width: 116, height: 90 };
   const eyeWidth = Math.round(width * 0.44);
   const eyeHeight = Math.round((eyeWidth * HALF_HEIGHT) / HALF_WIDTH);

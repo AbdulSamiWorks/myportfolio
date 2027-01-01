@@ -13,6 +13,46 @@
   unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF;
 }
 
+/* What everyone sees for the moment before the real font arrives: a font the
+   device already has, stretched to the same width, so no line breaks anew.
+   Arial is on computers and iPhones, Roboto on Android. */
+@font-face {
+  font-family: "Stand-in Arial";
+  font-weight: 400 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 104%;
+  ascent-override: 93.9%;
+  descent-override: 24.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Stand-in Arial";
+  font-weight: 600 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 100.1%;
+  ascent-override: 97.6%;
+  descent-override: 25.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Stand-in Roboto";
+  font-weight: 400 500;
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 104.8%;
+  ascent-override: 93.2%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Stand-in Roboto";
+  font-weight: 600 700;
+  src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto");
+  size-adjust: 106.2%;
+  ascent-override: 92%;
+  descent-override: 24.3%;
+  line-gap-override: 0%;
+}
+
 /* ---- Colours that never change. The day's own colours are in
    src/season/colours.css. The site is light for everyone: a phone in dark mode
    used to turn it black, and the colours are half the point.
@@ -199,6 +239,31 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- On a special day the page is built with an empty place for that day's
+   shelf (see src/season/Vignette.tsx), exactly as tall as the real one. ---- */
+.shelf-space {
+  display: none;
+  height: calc(4.6rem + 1px + 0.5rem + 1.6rem);
+}
+[data-shelf] .shelf-space {
+  display: block;
+}
+
+/* ---- The two live demos measure themselves before they draw. Until then
+   their place is kept by the heights they will have: one for a narrow card and
+   one for a wide one. ---- */
+.stage {
+  container-type: inline-size;
+}
+.stage > canvas {
+  height: var(--narrow);
+}
+@container (min-width: 440px) {
+  .stage > canvas {
+    height: var(--wide);
   }
 }
 

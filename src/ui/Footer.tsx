@@ -52,7 +52,7 @@ export function Footer() {
                 title={label}
                 className="flex h-11 w-11 items-center justify-center text-[1.2rem] text-soft transition-colors hover:text-accent"
               >
-                <Icon />
+                <Icon aria-hidden />
               </a>
             </li>
           ))}

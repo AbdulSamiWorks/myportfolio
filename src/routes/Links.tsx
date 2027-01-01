@@ -24,11 +24,11 @@ const MAIN: Place[] = [
 ];
 
 const ELSEWHERE: Place[] = [
-  { label: "GitHub", note: "Code", href: SOCIALS.github, icon: <FaGithub /> },
-  { label: "LinkedIn", note: "Connect", href: SOCIALS.linkedin, icon: <FaLinkedin /> },
-  { label: "Medium", note: "Articles", href: SOCIALS.medium, icon: <FaMedium /> },
-  { label: "X", note: "Updates", href: SOCIALS.twitter, icon: <FaXTwitter /> },
-  { label: "Peerlist", note: "Profile", href: SOCIALS.peerlist, icon: <SiPeerlist /> },
+  { label: "GitHub", note: "Code", href: SOCIALS.github, icon: <FaGithub aria-hidden /> },
+  { label: "LinkedIn", note: "Connect", href: SOCIALS.linkedin, icon: <FaLinkedin aria-hidden /> },
+  { label: "Medium", note: "Articles", href: SOCIALS.medium, icon: <FaMedium aria-hidden /> },
+  { label: "X", note: "Updates", href: SOCIALS.twitter, icon: <FaXTwitter aria-hidden /> },
+  { label: "Peerlist", note: "Profile", href: SOCIALS.peerlist, icon: <SiPeerlist aria-hidden /> },
   { label: "Email", note: "Write to me", href: `mailto:${SITE.email}`, icon: <Mail /> },
 ];
 
@@ -40,10 +40,10 @@ export default function Links() {
       <div className="mx-auto w-full max-w-xl px-4 pb-16 pt-[6.2rem] sm:pb-24 sm:pt-32">
         <div className="flex items-center gap-4">
           <img
-            src={SITE.portrait}
+            src={SITE.portraitSmall}
             alt={SITE.name}
-            width={460}
-            height={460}
+            width={224}
+            height={224}
             className="h-[4.6rem] w-[4.6rem] rounded-2xl object-cover object-[50%_12%]"
           />
           <div>

@@ -1,12 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { RotateCcw, Server, ServerOff } from "lucide-react";
 import { Ledge } from "../season/SeasonLayer.tsx";
 import { Meter } from "../ui/Meter.tsx";
 import { WEIGHT_COUNT } from "./network.ts";
-import { EyePainter, HOSPITALS, layoutFor, type Progress } from "./painter.ts";
+import { EyePainter, HOSPITALS, layoutFor, SHAPE, type Progress } from "./painter.ts";
 import { Simulation, type Topology } from "./simulation.ts";
 
 const START: Progress = { round: 0, together: 0, alone: 0, done: false };
+
+/** How tall the picture will be on a narrow and a wide card, before it has measured its own. */
+const PLACE = {
+  "--narrow": `${SHAPE.narrow * 100}cqw`,
+  "--wide": `${SHAPE.wide * 100}cqw`,
+} as CSSProperties;
 
 /** Five pretend hospitals train one small network, live, without sharing records. */
 export function FederatedEye() {
@@ -85,11 +91,11 @@ export function FederatedEye() {
         </p>
       </div>
 
-      <div ref={holder} className="relative mx-3 my-4 sm:mx-6">
+      <div ref={holder} className="stage relative mx-3 my-4 sm:mx-6" style={PLACE}>
         <canvas
           ref={canvas}
           className="block w-full"
-          style={{ height: layout?.height ?? 360 }}
+          style={{ height: layout?.height }}
           role="img"
           aria-label={`Five hospitals around a picture of an eye that the model is learning to draw. It is ${percent(progress.together)} right so far.`}
         />

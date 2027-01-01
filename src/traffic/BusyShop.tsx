@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Database, DatabaseZap, Pause, Play, Users } from "lucide-react";
 import { Ledge } from "../season/SeasonLayer.tsx";
 import { Meter } from "../ui/Meter.tsx";
-import { layoutFor, TrafficPainter, type Report } from "./painter.ts";
+import { layoutFor, NARROW, TrafficPainter, type Report } from "./painter.ts";
 import { SERVER_COUNT, Simulation, SLOWDOWN } from "./simulation.ts";
 
 const START: Report = {
@@ -13,6 +13,12 @@ const START: Report = {
   cacheOn: true,
   rushing: false,
 };
+
+/** How tall the picture will be on a narrow and a wide card, before it has measured its own. */
+const PLACE = {
+  "--narrow": `${layoutFor(NARROW - 1).height}px`,
+  "--wide": `${layoutFor(NARROW).height}px`,
+} as CSSProperties;
 
 /** A bar is full when a page takes this long. */
 const FULL_BAR = 1000;
@@ -99,11 +105,11 @@ export function BusyShop() {
         </p>
       </div>
 
-      <div ref={holder} className="relative mx-4 mb-4 mt-2 sm:mx-6">
+      <div ref={holder} className="stage relative mx-4 mb-4 mt-2 sm:mx-6" style={PLACE}>
         <canvas
           ref={canvas}
           className="block w-full"
-          style={{ height: layout?.height ?? 420 }}
+          style={{ height: layout?.height }}
           role="img"
           aria-label={`Requests pass through a load balancer, three servers, a cache and a database. Half of the pages arrive within ${Math.round(report.typical)} milliseconds.`}
         />

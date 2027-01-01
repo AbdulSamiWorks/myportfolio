@@ -35,7 +35,12 @@ export function CertificateCard({
       }`}
     >
       <img
-        src={certificateImage(certificate, program ? "full" : "small")}
+        srcSet={
+          program &&
+          `${certificateImage(certificate, "small")} 440w, ${certificateImage(certificate, "full")} 812w`
+        }
+        sizes={program && (row ? "(min-width: 640px) 45vw, 210px" : "(min-width: 1024px) 270px, 45vw")}
+        src={certificateImage(certificate, "small")}
         alt={`Certificate: ${title}, ${issuer}`}
         width={812}
         height={628}

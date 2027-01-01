@@ -13,6 +13,8 @@ export const SITE = {
   url: "https://myportfolio-git-main-abdulsamiworks-projects.vercel.app",
   resume: "/Abdul-Sami-Resume.pdf",
   portrait: "/images/abdul-sami.webp",
+  /** The same photo for places where it is shown small. */
+  portraitSmall: "/images/abdul-sami-small.webp",
   description:
     "Software and AI engineer in Islamabad. Shipped 80+ features in three live products, built a legal assistant with 130+ users, and published two first-author papers.",
 } as const;

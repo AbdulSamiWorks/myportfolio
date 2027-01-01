@@ -24,7 +24,7 @@ export function Shell() {
       </a>
       <div aria-hidden className="sky" />
       <Header />
-      <main id="main" className="min-h-[80vh]">
+      <main id="main" tabIndex={-1} className="min-h-[80vh] outline-none">
         <Suspense fallback={<div className="min-h-screen" />}>
           <Outlet />
         </Suspense>

@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useNow } from "./clock.ts";
 import { isRain, isSnow, type SceneId } from "./scenes.ts";
 import { describeWeather, type Weather } from "./sky.ts";
 import { shownScene, useSeason } from "./store.ts";
@@ -7,6 +8,7 @@ import { shownScene, useSeason } from "./store.ts";
 const LINE = "#47606A";
 const LINE_AT_NIGHT = "#A9B4E0";
 const TIME_ZONE = "Asia/Karachi";
+const NOON = 12;
 
 /** Hours since midnight in Islamabad, for example 14.5 at half past two. */
 export function hourInIslamabad(date: Date): number {
@@ -60,9 +62,10 @@ const TREES: Record<"winter" | "spring" | "summer" | "autumn", string[]> = {
   autumn: ["#E09A58", "#EFC272", "#CB7650"],
 };
 
-function treesFor(id: SceneId | undefined, date: Date): string[] {
+function treesFor(id: SceneId | undefined, date: Date | null): string[] {
   if (id === "spring" || id === "summer" || id === "autumn" || id === "winter") return TREES[id];
   if (id === "new-year" || id === "christmas" || id === "snow") return TREES.winter;
+  if (!date) return TREES.summer;
   const month = date.getMonth();
   if (month <= 1 || month === 11) return TREES.winter;
   if (month <= 4) return TREES.spring;
@@ -77,15 +80,9 @@ function treesFor(id: SceneId | undefined, date: Date): string[] {
 export function Islamabad({ children }: { children: ReactNode }) {
   const season = useSeason();
   const scene = shownScene(season);
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 20_000);
-    return () => window.clearInterval(timer);
-  }, []);
-
+  const now = useNow();
   const weather: Weather | undefined = season.sky?.home;
-  const hour = hourInIslamabad(now);
+  const hour = now ? hourInIslamabad(now) : NOON;
   const code = weather?.code ?? 0;
   const wet = isRain(code);
   const foggy = code === 45 || code === 48;
@@ -162,7 +159,7 @@ export function Islamabad({ children }: { children: ReactNode }) {
         </svg>
 
         <p className="absolute bottom-3 left-3 z-10 rounded-lg border border-line bg-surface px-3 py-1.5 text-[0.9rem] font-medium leading-snug text-ink sm:bottom-4 sm:left-6 sm:px-3.5 sm:py-2 sm:text-[0.95rem] lg:left-8">
-          {clock(now)} in Islamabad
+          {now ? `${clock(now)} in Islamabad` : "Islamabad"}
           {weather && `, ${weather.temperature}°`}
           {weather && <span className="hidden sm:inline"> and {describeWeather(weather)}</span>}
         </p>

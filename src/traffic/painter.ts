@@ -35,9 +35,12 @@ export interface Layout {
   chart: Box;
 }
 
+/** Below this width the picture uses its small sizes. index.css switches at the same width. */
+export const NARROW = 440;
+
 /** Shoppers come in at the top. Down the page: balancer, servers, memory, chart. */
 export function layoutFor(width: number): Layout {
-  const narrow = width < 440;
+  const narrow = width < NARROW;
   const gap = narrow ? 10 : 22;
   const road = narrow ? 30 : 36;
   const door = {

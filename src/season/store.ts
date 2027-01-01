@@ -1,9 +1,12 @@
 import { useSyncExternalStore } from "react";
+import { saveOn, savedOn } from "./saved.ts";
 import { SCENES, sceneFor, type Scene, type SceneId } from "./scenes.ts";
 import { loadSky, type Sky } from "./sky.ts";
 
 /** Which scene is on, what the weather is, and whether the visitor wants any of it. */
 export interface Season {
+  /** False only in the page as it was built: it can't know the visitor's day. */
+  known: boolean;
   /** What today calls for. */
   live: Scene;
   /** A scene the visitor is trying on, or null. */
@@ -12,23 +15,19 @@ export interface Season {
   sky: Sky | null;
 }
 
-const OFF_KEY = "season-off";
-
-function savedOn(): boolean {
-  try {
-    return localStorage.getItem(OFF_KEY) !== "1";
-  } catch {
-    return true;
-  }
-}
+const inBrowser = typeof window !== "undefined";
 
 /** `?scene=eid-al-fitr` opens the site dressed for Eid, to show someone. */
 function sceneFromAddress(): Scene | null {
+  if (!inBrowser) return null;
   const id = new URLSearchParams(window.location.search).get("scene");
   return id && id in SCENES ? SCENES[id as SceneId] : null;
 }
 
+const NOT_KNOWN: Season = { known: false, live: SCENES.winter, trying: null, on: false, sky: null };
+
 let season: Season = {
+  known: true,
   live: SCENES[sceneFor(new Date(), null)],
   trying: sceneFromAddress(),
   on: savedOn(),
@@ -47,8 +46,8 @@ function dress(): void {
   document.head.querySelector('meta[name="theme-color"]')?.setAttribute("content", `rgb(${sky})`);
 }
 
-// Before anything is drawn, so nobody sees yesterday's colours first.
-dress();
+// first-paint.ts has already set the colours. This also colours the browser's bar.
+if (inBrowser) dress();
 
 const listeners = new Set<() => void>();
 
@@ -76,7 +75,11 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function useSeason(): Season {
-  return useSyncExternalStore(subscribe, () => season);
+  return useSyncExternalStore(
+    subscribe,
+    () => season,
+    () => NOT_KNOWN,
+  );
 }
 
 /** The scene on screen right now, or null when effects are off. */
@@ -90,12 +93,7 @@ export function tryScene(id: SceneId | null): void {
 }
 
 export function setSeasonOn(on: boolean): void {
-  try {
-    if (on) localStorage.removeItem(OFF_KEY);
-    else localStorage.setItem(OFF_KEY, "1");
-  } catch {
-    // Private windows can refuse storage. The switch still works for this visit.
-  }
+  saveOn(on);
   update({ on });
 }
 

@@ -3,14 +3,19 @@ import { useLocation } from "react-router-dom";
 
 const WAIT_FOR_PAGE_MS = 1500;
 
-/** New pages start at the top, and links like /about#skills land on the section. */
+/**
+ * New pages start at the top, and links like /about#skills land on the section.
+ * The focus moves along, so a screen reader or the Tab key starts in the new page.
+ */
 export function ScrollKeeper() {
   const { pathname, hash } = useLocation();
   const lastPage = useRef("");
 
   useEffect(() => {
     const samePage = lastPage.current === pathname;
+    const arrived = lastPage.current === "";
     lastPage.current = pathname;
+    if (!samePage && !arrived) document.getElementById("main")?.focus({ preventScroll: true });
     if (!hash) {
       window.scrollTo({ top: 0, behavior: "instant" });
       return;

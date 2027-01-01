@@ -66,7 +66,8 @@ export function Ledge({ border = 1 }: { border?: number }): ReactNode {
       ref={canvas}
       aria-hidden
       className="pointer-events-none absolute z-10 max-w-none"
-      style={{ left: -border, bottom: `calc(100% + ${border}px)` }}
+      // No size until the engine knows one, or the empty canvas counts as content that jumps.
+      style={{ left: -border, bottom: `calc(100% + ${border}px)`, width: 0, height: 0 }}
     />
   );
 }

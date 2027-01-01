@@ -13,6 +13,13 @@ export const MAIN_PICTURE = {
   alt: `${SITE.name}, ${SITE.role}. I build AI that reads law and draws designs, and software that stays up.`,
 };
 
+/** What an address that doesn't exist answers. Not in the sitemap. */
+export const NOT_FOUND: PageInfo = {
+  path: "/404",
+  title: `Page not found, ${SITE.name}`,
+  description: "This address doesn't exist on this site.",
+};
+
 /** Title and description of every page, for the browser tab and link previews. */
 export const PAGES = {
   home: {

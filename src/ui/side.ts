@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { useLocation } from "react-router-dom";
 import { SIDES, type Side, type SideContent } from "../content/sides.ts";
 
 /**
@@ -12,6 +13,8 @@ interface Visit {
 }
 
 const KEY = "visit";
+const SOFTWARE: Visit = { side: "software", forResearch: false };
+const RESEARCH: Visit = { side: "research", forResearch: true };
 
 function load(): Visit {
   try {
@@ -20,7 +23,7 @@ function load(): Visit {
   } catch {
     // Private windows can refuse storage. Then every new page load starts fresh.
   }
-  return { side: "software", forResearch: false };
+  return SOFTWARE;
 }
 
 function save(next: Visit): void {
@@ -36,7 +39,7 @@ function save(next: Visit): void {
 const listeners = new Set<() => void>();
 
 let visit: Visit = load();
-if (isHome("research", window.location.pathname)) save({ side: "research", forResearch: true });
+if (typeof window !== "undefined" && isHome("research", window.location.pathname)) save(RESEARCH);
 
 function isHome(side: Side, path: string): boolean {
   return (path.replace(/\/+$/, "") || "/") === SIDES[side].home;
@@ -52,16 +55,19 @@ export function arriveAt(path: string): void {
 
 /** The visitor pressed "See my research side". */
 export function chooseResearch(): void {
-  save({ side: "research", forResearch: true });
+  save(RESEARCH);
 }
 
 export function useSide(): SideContent & { side: Side } {
+  const { pathname } = useLocation();
   const { side } = useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
     () => visit,
+    // The page as it was built, before anyone opened it.
+    () => (isHome("research", pathname) ? RESEARCH : SOFTWARE),
   );
   return { side, ...SIDES[side] };
 }

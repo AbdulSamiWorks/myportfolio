@@ -29,10 +29,10 @@ export function Hero({
           <Vignette className="mb-7" />
           <div className="flex items-center gap-4">
             <img
-              src={SITE.portrait}
+              src={SITE.portraitSmall}
               alt={SITE.name}
-              width={460}
-              height={460}
+              width={224}
+              height={224}
               fetchPriority="high"
               className="h-16 w-16 rounded-2xl object-cover object-[50%_12%]"
             />

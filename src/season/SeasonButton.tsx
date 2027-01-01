@@ -50,12 +50,13 @@ const ORDER: SceneId[] = [
 
 /** Shows what the site is dressed for, and lets the visitor change or stop it. */
 export function SeasonButton() {
-  const { live, trying, on, sky } = useSeason();
+  const { known, live, trying, on, sky } = useSeason();
   const [open, setOpen] = useState(false);
   const holder = useRef<HTMLDivElement>(null);
   const panel = useId();
   const shown = trying ?? live;
-  const Icon = on ? ICONS[shown.id] : Power;
+  const Icon = !known ? Sparkles : on ? ICONS[shown.id] : Power;
+  const name = `Seasonal look: ${on ? shown.name : "off"}. Change it`;
 
   useEffect(() => {
     if (!open) return;
@@ -81,12 +82,14 @@ export function SeasonButton() {
         type="button"
         aria-expanded={open}
         aria-controls={panel}
-        aria-label={`Seasonal look: ${on ? shown.name : "off"}. Change it`}
+        aria-label={!known ? "Seasonal look" : sky?.near ? `${sky.near.temperature}° near you. ${name}` : name}
         onClick={() => setOpen((value) => !value)}
         className="flex h-11 items-center gap-1.5 rounded-xl border border-line px-3 font-medium tabular-nums transition-colors hover:border-ink/40"
       >
         <Icon size={18} className="text-accent" />
-        {sky?.near ? `${sky.near.temperature}°` : <span className="hidden sm:inline">{on ? shown.name : "Off"}</span>}
+        {sky?.near
+          ? `${sky.near.temperature}°`
+          : known && <span className="hidden sm:inline">{on ? shown.name : "Off"}</span>}
       </button>
 
       {open && (

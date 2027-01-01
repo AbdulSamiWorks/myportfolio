@@ -96,14 +96,17 @@ const SHELVES: Partial<Record<SceneId, () => Placed[]>> = {
  * Ramadan, a goat with a garland on Eid al-Adha. Ordinary days have none.
  */
 export function Vignette({ className = "" }: { className?: string }) {
-  const scene = shownScene(useSeason());
+  const season = useSeason();
+  const scene = shownScene(season);
   const shelf = scene && SHELVES[scene.id];
+  // On a special day this keeps the shelf's place, so the words don't jump when it comes.
+  if (!season.known) return <div aria-hidden className={`shelf-space ${className}`} />;
   if (!scene?.greeting || !shelf) return null;
   const { text, urdu } = scene.greeting;
   const lettering = urdu ? LETTERING[urdu] : null;
 
   return (
-    <div className={className}>
+    <div className={`shelf ${className}`}>
       <div className="relative border-b border-ink/25">
         <svg
           aria-hidden
@@ -126,7 +129,7 @@ export function Vignette({ className = "" }: { className?: string }) {
           <Ledge border={0} />
         </div>
       </div>
-      <p className="mt-2 flex items-center gap-3 text-[0.95rem] font-medium text-soft">
+      <p className="mt-2 flex h-[1.6rem] items-center gap-3 text-[0.95rem] font-medium leading-none text-soft">
         {text}
         {urdu === "newYear" && ` ${yearToGreet(new Date())}`}
         {lettering && (
