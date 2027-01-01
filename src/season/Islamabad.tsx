@@ -1,12 +1,11 @@
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { isDarkMode, whenLookChanges } from "../shared/draw.ts";
+import { useEffect, useState, type ReactNode } from "react";
 import { isRain, isSnow, type SceneId } from "./scenes.ts";
 import { describeWeather, type Weather } from "./sky.ts";
 import { shownScene, useSeason } from "./store.ts";
 
 /** Every outline in the picture. Darker than the hills, lighter than the text. */
-const LINE = "#51605A";
-const LINE_IN_THE_DARK = "#8C9A96";
+const LINE = "#47606A";
+const LINE_AT_NIGHT = "#A9B4E0";
 const TIME_ZONE = "Asia/Karachi";
 
 /** Hours since midnight in Islamabad, for example 14.5 at half past two. */
@@ -30,44 +29,35 @@ function clock(date: Date): string {
 }
 
 interface Look {
-  sky: string;
+  /** The top of the sky, and the sky behind the hills. */
+  high: string;
+  low: string;
   far: string;
   near: string;
   ground: string;
-  /** Night there, or dark mode here: light text and light outlines. */
-  dark: boolean;
 }
 
-/** In dark mode the day is dimmed too, so the page doesn't end in a bright flash. */
-function dimmedLookAt(hour: number): Look {
-  if (hour >= 5.2 && hour < 7.2) return { sky: "#2C2A2E", far: "#37353C", near: "#302F36", ground: "#2A3430", dark: true };
-  if (hour >= 7.2 && hour < 17) return { sky: "#212B28", far: "#2C3934", near: "#26322E", ground: "#2A3832", dark: true };
-  if (hour >= 17 && hour < 19.4) return { sky: "#302A28", far: "#3B3433", near: "#332E2F", ground: "#2A3430", dark: true };
-  return lookAt(hour, false);
-}
+const NIGHT: Look = { high: "#2A3469", low: "#5361A2", far: "#5A68A6", near: "#485694", ground: "#3A5B88" };
+const DAWN: Look = { high: "#DCDCF3", low: "#FBE0D6", far: "#DCC9DE", near: "#BDB8D8", ground: "#B4D0BF" };
+const DAY: Look = { high: "#C9E3F5", low: "#EFF7FA", far: "#C5DEDD", near: "#9FC9B7", ground: "#AFD4B2" };
+const GREY: Look = { high: "#D3E0E7", low: "#EDF2F4", far: "#C6D6DA", near: "#A7C2C0", ground: "#B2CDBA" };
+const DUSK: Look = { high: "#E3D3EA", low: "#FDDCC2", far: "#E4C0C6", near: "#C3ABCB", ground: "#AFC9B8" };
+
+const isNightAt = (hour: number) => hour < 5.2 || hour >= 19.4;
 
 function lookAt(hour: number, grey: boolean): Look {
-  if (hour < 5.2 || hour >= 19.4) {
-    return { sky: "#1B2430", far: "#27333F", near: "#222D38", ground: "#1E2A2C", dark: true };
-  }
-  if (hour < 7.2) {
-    return { sky: "#F6E9E1", far: "#DAD3DA", near: "#C5C6CE", ground: "#C3D2C8", dark: false };
-  }
-  if (hour >= 17) {
-    return { sky: "#F7E6D8", far: "#DCCBC8", near: "#C6BEC2", ground: "#C2CFC4", dark: false };
-  }
-  if (grey) {
-    return { sky: "#EAEEED", far: "#D3DBD9", near: "#C2CDCA", ground: "#C5D3CA", dark: false };
-  }
-  return { sky: "#EBF1EE", far: "#D5E2DA", near: "#C0D3C8", ground: "#B9CFC1", dark: false };
+  if (isNightAt(hour)) return NIGHT;
+  if (hour < 7.2) return DAWN;
+  if (hour >= 17) return DUSK;
+  return grey ? GREY : DAY;
 }
 
 const TREES: Record<"winter" | "spring" | "summer" | "autumn", string[]> = {
-  winter: ["#8FAE9E", "#A3BDAF"],
+  winter: ["#6FAE92", "#8EC0A6"],
   // Jacaranda season: in April whole streets of Islamabad turn purple.
-  spring: ["#C6B5DC", "#D4C7E5", "#9DBBA9"],
-  summer: ["#8DB39E", "#A2C3AF"],
-  autumn: ["#D3A06C", "#DDBA83", "#C08862"],
+  spring: ["#B79BE0", "#CDB7EE", "#8CC3A0"],
+  summer: ["#74B389", "#97CCA2"],
+  autumn: ["#E09A58", "#EFC272", "#CB7650"],
 };
 
 function treesFor(id: SceneId | undefined, date: Date): string[] {
@@ -100,19 +90,19 @@ export function Islamabad({ children }: { children: ReactNode }) {
   const wet = isRain(code);
   const foggy = code === 45 || code === 48;
   const grey = wet || foggy || isSnow(code) || code === 3;
-  const darkMode = useSyncExternalStore(whenLookChanges, isDarkMode);
-  const look = darkMode ? dimmedLookAt(hour) : lookAt(hour, grey);
-  const line = look.dark ? LINE_IN_THE_DARK : LINE;
-  const isNight = hour < 5.2 || hour >= 19.4;
+  const night = isNightAt(hour);
+  const look = lookAt(hour, grey);
+  const line = night ? LINE_AT_NIGHT : LINE;
+  const snow = night ? "#DCE2F7" : "#FFFFFF";
   const snowy = scene?.air === "snow";
   const trees = treesFor(scene?.id, now);
 
   return (
     <div
-      className={`relative overflow-hidden text-ink ${look.dark ? "night" : ""}`}
-      style={{ background: look.sky }}
+      className={`relative overflow-hidden text-ink ${night ? "night" : ""}`}
+      style={{ background: `linear-gradient(${look.high}, ${look.low} 82%)` }}
     >
-      {isNight && <Stars />}
+      {night && <Stars />}
       <div className="relative z-10">{children}</div>
 
       <div className="relative mt-10 h-[15.5rem] sm:h-[18rem] lg:mt-6 lg:h-[21rem]">
@@ -127,8 +117,8 @@ export function Islamabad({ children }: { children: ReactNode }) {
           aria-label="Faisal Mosque and the Margalla Hills in Islamabad"
         >
           <SunOrMoon hour={hour} />
-          {(grey || code === 2) && !look.dark && <Cloud x={300} y={54} scale={1.25} />}
-          {(grey || code === 2) && !look.dark && <Cloud x={980} y={30} scale={1} />}
+          {(grey || code === 2) && !night && <Cloud x={300} y={54} scale={1.25} />}
+          {(grey || code === 2) && !night && <Cloud x={980} y={30} scale={1} />}
 
           <path
             d="M-20 250Q90 150 210 186Q300 212 380 148Q470 84 590 140Q660 172 740 128Q860 66 980 136Q1060 182 1150 138Q1270 82 1460 190V380H-20Z"
@@ -137,7 +127,7 @@ export function Islamabad({ children }: { children: ReactNode }) {
           {snowy && (
             <path
               d="M330 184Q350 166 380 148Q470 84 590 140Q560 138 540 152Q520 142 496 158Q474 138 448 158Q420 146 400 168Q372 160 330 184ZM790 102Q880 72 980 136Q952 132 934 146Q914 130 890 146Q868 122 846 132Q822 112 790 102Z"
-              fill={look.dark ? "#D9E0E4" : "#FFFFFF"}
+              fill={snow}
             />
           )}
           <path
@@ -145,11 +135,11 @@ export function Islamabad({ children }: { children: ReactNode }) {
             fill={look.near}
           />
 
-          <Mosque dark={look.dark} lit={isNight} />
+          <Mosque night={night} />
 
           <path
             d="M-20 322Q300 292 720 304Q1140 292 1460 324V380H-20Z"
-            fill={snowy ? (look.dark ? "#D9E0E4" : "#FFFFFF") : look.ground}
+            fill={snowy ? snow : look.ground}
           />
           {TREE_SPOTS.map(([x, y, size], index) => (
             <Tree
@@ -186,12 +176,12 @@ function SunOrMoon({ hour }: { hour: number }) {
   const x = 180 + t * 1080;
   const y = 190 - Math.sin(t * Math.PI) * 124;
   return day ? (
-    <circle cx={x} cy={y} r={34} className="fill-sand" stroke="none" />
+    <circle cx={x} cy={y} r={34} fill="#F8CF7C" stroke="none" />
   ) : (
     <path
       transform={`translate(${x} ${y})`}
       d="M14 -36A38 38 0 1 0 36 18A31 31 0 0 1 14 -36Z"
-      fill="#EDE3C8"
+      fill="#F7E6B8"
       stroke="none"
     />
   );
@@ -208,10 +198,10 @@ function Cloud({ x, y, scale }: { x: number; y: number; scale: number }) {
 }
 
 /** Faisal Mosque: a desert tent in concrete, between four pencil minarets. */
-function Mosque({ dark, lit }: { dark: boolean; lit: boolean }) {
-  const wall = dark ? "#3E4A48" : "#FFFFFF";
-  const shade = dark ? "#333F3D" : "#EEF2EF";
-  const glass = lit ? "#E9CF94" : dark ? "#4B5A56" : "#DCE6E0";
+function Mosque({ night }: { night: boolean }) {
+  const wall = night ? "#6C79B4" : "#FFFFFF";
+  const shade = night ? "#5C69A4" : "#E6EEF4";
+  const glass = night ? "#FBD888" : "#BBD9E8";
   return (
     <g strokeLinejoin="round">
       {[-176, 176].map((x) => (
@@ -224,7 +214,7 @@ function Mosque({ dark, lit }: { dark: boolean; lit: boolean }) {
       <path d="M720 214L682 306H758Z" fill={glass} />
       <path d="M720 214V306M701 260V306M739 260V306" strokeWidth={1.2} />
       <path d="M720 158V140" />
-      <path d="M727 124A10 10 0 1 0 727 141A8 8 0 1 1 727 124Z" fill="#E6CB95" strokeWidth={1.2} />
+      <path d="M727 124A10 10 0 1 0 727 141A8 8 0 1 1 727 124Z" fill="#F3C66F" strokeWidth={1.2} />
       {[-118, 118].map((x) => (
         <Minaret key={x} x={720 + x} base={308} height={258} color={wall} />
       ))}
@@ -279,7 +269,7 @@ function Tree({
       transform={`translate(${x} ${y}) scale(${size})`}
       strokeWidth={1.6 / size}
     >
-      <path d="M-3 0V-18H3V0Z" fill="#B59E86" />
+      <path d="M-3 0V-18H3V0Z" fill="#B58F6C" />
       {pine ? (
         <>
           <path d="M-25 -12H25L0 -52Z" fill={color} />
@@ -317,7 +307,7 @@ function Stars() {
           cx={`${(index * 61.8) % 100}%`}
           cy={`${(index * 37.7) % 78}%`}
           r={index % 5 === 0 ? 2.4 : 1.4}
-          fill="#EEF1F4"
+          fill="#F3F1FF"
         />
       ))}
     </svg>

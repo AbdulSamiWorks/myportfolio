@@ -30,31 +30,41 @@ export function paint(c: Canvas, piece: Piece): void {
 }
 
 const PAINTERS: Record<Kind, (c: Canvas, piece: Piece) => void> = {
+  /** White with a soft shade under it: snow against the sky, and still there on a white card. */
   flake(c, { size }) {
-    c.globalAlpha = 0.45 + Math.min(0.45, size / 8);
+    c.globalAlpha = 0.34;
+    c.beginPath();
+    c.arc(0, 0.5, size + 0.8, 0, TAU);
+    c.fill();
+    c.globalAlpha = 1;
+    c.fillStyle = "#FFFFFF";
     c.beginPath();
     c.arc(0, 0, size, 0, TAU);
     c.fill();
   },
 
   crystal(c, { size }) {
-    c.globalAlpha = 0.85;
-    c.lineWidth = 1.1;
-    c.beginPath();
+    const arms = new Path2D();
     for (let arm = 0; arm < 6; arm++) {
       const angle = (arm * TAU) / 6;
       const cos = Math.cos(angle);
       const sin = Math.sin(angle);
-      c.moveTo(0, 0);
-      c.lineTo(cos * size, sin * size);
+      arms.moveTo(0, 0);
+      arms.lineTo(cos * size, sin * size);
       const from = size * 0.58;
-      const tip = size * 0.32;
+      const tip = size * 0.34;
       for (const side of [-0.9, 0.9]) {
-        c.moveTo(cos * from, sin * from);
-        c.lineTo(cos * from + Math.cos(angle + side) * tip, sin * from + Math.sin(angle + side) * tip);
+        arms.moveTo(cos * from, sin * from);
+        arms.lineTo(cos * from + Math.cos(angle + side) * tip, sin * from + Math.sin(angle + side) * tip);
       }
     }
-    c.stroke();
+    c.globalAlpha = 0.5;
+    c.lineWidth = 2;
+    c.stroke(arms);
+    c.globalAlpha = 1;
+    c.lineWidth = 1.1;
+    c.strokeStyle = "#FFFFFF";
+    c.stroke(arms);
   },
 
   petal(c, { size }) {

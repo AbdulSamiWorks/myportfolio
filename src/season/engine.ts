@@ -1,4 +1,4 @@
-import { readLook, whenLookChanges, type Look } from "../shared/draw.ts";
+import { readLook, type Look } from "../shared/draw.ts";
 import { paint, type Kind, type Piece } from "./paint.ts";
 import type { Scene } from "./scenes.ts";
 import { Surface, type Settle } from "./surface.ts";
@@ -56,7 +56,6 @@ export class SeasonEngine {
   private frame = 0;
   private last = 0;
   private look: Look = readLook();
-  private readonly forgetLook: () => void;
 
   constructor(front: HTMLCanvasElement, back: HTMLCanvasElement, still: boolean) {
     this.front = front.getContext("2d")!;
@@ -74,16 +73,11 @@ export class SeasonEngine {
     window.addEventListener("resize", this.measure);
     window.addEventListener("pointermove", this.onPointer, { passive: true });
     document.addEventListener("visibilitychange", this.onVisibility);
-    this.forgetLook = whenLookChanges(() => {
-      this.look = readLook();
-      this.show(this.scene);
-    });
     this.measure();
   }
 
   destroy(): void {
     this.stop();
-    this.forgetLook();
     this.watcher.disconnect();
     window.removeEventListener("resize", this.measure);
     window.removeEventListener("pointermove", this.onPointer);
@@ -93,6 +87,7 @@ export class SeasonEngine {
   /** `null` turns everything off and sweeps the page clean. */
   show(scene: Scene | null): void {
     this.scene = scene;
+    this.look = readLook();
     this.flying = [];
     this.splashes = [];
     const settle = settleFor(scene);
@@ -420,7 +415,7 @@ const SHAPES: Record<
   { size: [number, number]; speed: [number, number]; spins: boolean }
 > = {
   flake: { size: [1.1, 3.3], speed: [26, 54], spins: false },
-  crystal: { size: [4, 7], speed: [24, 38], spins: true },
+  crystal: { size: [5, 8], speed: [24, 38], spins: true },
   petal: { size: [4, 6.5], speed: [26, 44], spins: true },
   leaf: { size: [5.5, 9], speed: [30, 50], spins: true },
   jasmine: { size: [5, 7.5], speed: [26, 42], spins: true },
