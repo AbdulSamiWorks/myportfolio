@@ -15,6 +15,7 @@ import { Products } from "../ui/Products.tsx";
 import { ProjectCard } from "../ui/ProjectCard.tsx";
 import { chooseResearch } from "../ui/side.ts";
 import { Timeline } from "../ui/Timeline.tsx";
+import { Tool } from "../ui/Tool.tsx";
 import { PaperSheet } from "../visuals/PaperSheet.tsx";
 
 export default function Home() {
@@ -56,25 +57,30 @@ function SoftwareHero() {
 const TOOLS = [
   "Python",
   "PyTorch",
+  "Hugging Face",
   "LangChain",
   "Qdrant",
-  "FastAPI",
-  "Hugging Face",
   "TypeScript",
+  "FastAPI",
   "React",
-  "Node.js",
   "PostgreSQL",
+  "Node.js",
   "Docker",
   "AWS",
 ];
 
-/** One quiet line, so a recruiter can tick off the stack without scrolling. */
+/** The stack at a glance: three tidy columns on a phone, two lines or one on a wide screen. */
 function Tools() {
   return (
     <div className="border-y border-line">
-      <ul aria-label="I work with" className="wrap flex flex-wrap gap-x-7 gap-y-2 py-5 text-soft lg:justify-between">
+      <ul
+        aria-label="I work with"
+        className="wrap grid grid-cols-2 justify-between min-[350px]:grid-cols-[auto_auto_auto] gap-x-4 gap-y-3.5 py-6 font-medium sm:grid-cols-[repeat(6,auto)] sm:gap-x-6"
+      >
         {TOOLS.map((tool) => (
-          <li key={tool}>{tool}</li>
+          <li key={tool} className="flex items-center gap-2 text-[0.95rem] sm:text-base">
+            <Tool name={tool} />
+          </li>
         ))}
       </ul>
     </div>
@@ -83,9 +89,9 @@ function Tools() {
 
 function DayJob() {
   return (
-    <section id="products" className="wrap pt-20 sm:pt-28">
+    <section id="products" className="wrap pt-16 sm:pt-28">
       <h2 className="title-lg">My day job, live right now</h2>
-      <p className="mb-8 mt-3 max-w-2xl text-lg text-soft">
+      <p className="mb-6 mt-3 max-w-2xl text-lg text-soft sm:mb-8">
         At {SITE.employer} my code runs in three products you can open and try.
       </p>
       <Products />
@@ -98,9 +104,9 @@ const SHOWN = PROJECTS.filter((project) => project.id !== "eye-disease");
 
 function SelectedWork() {
   return (
-    <section id="work" className="wrap pt-20 sm:pt-28">
+    <section id="work" className="wrap pt-16 sm:pt-28">
       <h2 className="title-lg">Things I built, and the hard part of each</h2>
-      <div className="mt-10 space-y-16 sm:space-y-24">
+      <div className="mt-8 space-y-14 sm:mt-10 sm:space-y-24">
         {SHOWN.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
@@ -111,14 +117,14 @@ function SelectedWork() {
 
 function Research() {
   return (
-    <section id="research" className="mt-20 bg-tint sm:mt-28">
-      <div className="wrap py-16 sm:py-24">
+    <section id="research" className="mt-16 bg-tint sm:mt-28">
+      <div className="wrap py-14 sm:py-24">
         <h2 className="title-lg">Two papers, one question</h2>
         <p className="mt-3 max-w-2xl text-lg text-soft">
           Can a model learn from people's data without anyone handing it over? I'm first author on
           both.
         </p>
-        <div className="mt-10 grid gap-x-14 gap-y-12 lg:grid-cols-2">
+        <div className="mt-8 grid gap-x-14 gap-y-10 sm:mt-10 lg:grid-cols-2">
           {PAPERS.map((paper) => (
             <article key={paper.id}>
               <PaperSheet paper={paper} />
@@ -142,9 +148,13 @@ function Research() {
 
 function Experience() {
   return (
-    <section id="experience" className="wrap pt-20 sm:pt-28">
-      <h2 className="title-lg mb-8">Where I've worked and studied</h2>
-      <Timeline />
+    <section id="experience" className="wrap pt-16 sm:pt-28">
+      <h2 className="title-lg mb-7 sm:mb-10">Where I've worked and studied</h2>
+      <Timeline short />
+      <Link to="/about" className="btn-plain mt-9">
+        More about me
+        <ArrowRight size={17} />
+      </Link>
     </section>
   );
 }
@@ -152,17 +162,17 @@ function Experience() {
 function Certificates() {
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <section id="certificates" className="wrap pb-20 pt-20 sm:pb-28 sm:pt-28">
+    <section id="certificates" className="wrap pb-16 pt-16 sm:pb-28 sm:pt-28">
       <h2 className="title-lg">{CERTIFICATES.length} certificates, and you can check every one</h2>
       <p className="mt-3 max-w-2xl text-lg text-soft">
         These four are full programmes of four to eight courses. Press one to see it larger.
       </p>
-      <div className="mt-9 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <div className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-9 sm:gap-5 lg:grid-cols-4">
         {PROGRAMS.map((certificate, index) => (
           <CertificateCard key={certificate.code} certificate={certificate} onOpen={() => setOpen(index)} />
         ))}
       </div>
-      <Link to="/certificationsAndCourses" className="btn-plain mt-8">
+      <Link to="/certificationsAndCourses" className="btn-plain mt-6 sm:mt-8">
         See all {CERTIFICATES.length}
         <ArrowRight size={17} />
       </Link>

@@ -23,7 +23,7 @@ export function Hero({
   children: ReactNode;
 }) {
   return (
-    <section className="wrap pb-16 pt-24 sm:pt-28 lg:pb-24 lg:pt-[7.4rem]">
+    <section className="wrap pb-14 pt-24 sm:pb-16 sm:pt-28 lg:pb-24 lg:pt-[7.4rem]">
       <div className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:gap-x-20">
         <div>
           <Vignette className="mb-7" />
@@ -46,11 +46,11 @@ export function Hero({
           <p className="mt-5 max-w-[34rem] text-[1.12rem] leading-relaxed text-soft">{children}</p>
 
           <div className="mt-7 flex flex-wrap items-center gap-2.5">
-            <a href={cv.href} target="_blank" rel="noopener" className="btn-main">
+            <a href={cv.href} target="_blank" rel="noopener" className="btn-main w-full sm:w-auto">
               <FileText size={18} />
               {cv.open}
             </a>
-            <a href={`mailto:${SITE.email}`} className="btn-plain">
+            <a href={`mailto:${SITE.email}`} className="btn-plain grow sm:grow-0">
               <Mail size={18} />
               Email me
             </a>

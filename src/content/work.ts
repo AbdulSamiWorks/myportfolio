@@ -6,6 +6,8 @@ export interface WorkLink {
 export interface Project {
   id: "pak-law-ai" | "text-to-design" | "eye-disease" | "exam-room";
   name: string;
+  /** For the small links at the top of the work page. */
+  short: string;
   /** One sentence a recruiter can repeat to a colleague. */
   summary: string;
   /** What made it hard, and what he decided. This is what gets asked in an interview. */
@@ -16,13 +18,13 @@ export interface Project {
   proof: string[];
   stack: string[];
   links: WorkLink[];
-  color: "leaf" | "coral" | "sky" | "sun";
 }
 
 export const PROJECTS: Project[] = [
   {
     id: "pak-law-ai",
     name: "Pak-Law AI",
+    short: "Pak-Law AI",
     summary:
       "Ask a question about Pakistani law in English or Urdu. Get an answer that names the act and the section, so you can check it.",
     decisions: [
@@ -46,11 +48,11 @@ export const PROJECTS: Project[] = [
     proof: ["130+ users", "750+ test questions", "Built alone"],
     stack: ["Python", "LangChain", "Qdrant", "GPT-4o mini", "Ollama"],
     links: [{ label: "Read the code", href: "https://github.com/AbdulSamiWorks/Pak-Law-gpt" }],
-    color: "leaf",
   },
   {
     id: "text-to-design",
     name: "One line in, an editable design out",
+    short: "Text to design",
     summary:
       "Someone types a rough idea and gets a design they can still change, piece by piece. Built at Uforia Infotech for an agency client.",
     decisions: [
@@ -74,11 +76,11 @@ export const PROJECTS: Project[] = [
     proof: ["4-step pipeline", "3 layers", "Self-hosted model"],
     stack: ["Python", "Self-hosted image model", "LLM prompt refinement", "JSON to canvas"],
     links: [],
-    color: "coral",
   },
   {
     id: "exam-room",
     name: "Exam Room",
+    short: "Exam Room",
     summary:
       "Class tests on a student's own phone, made for weak internet and for students who might peek at another app.",
     decisions: [
@@ -102,11 +104,11 @@ export const PROJECTS: Project[] = [
     proof: ["79 API endpoints", "450+ tests", "Strict TypeScript throughout"],
     stack: ["TypeScript", "React", "Express", "SQLite / Turso", "Zod"],
     links: [{ label: "Read the code", href: "https://github.com/AbdulSamiWorks/Exam-Room" }],
-    color: "sun",
   },
   {
     id: "eye-disease",
     name: "Eye disease, found without sharing a scan",
+    short: "Eye disease",
     summary:
       "Hospitals can't hand over patient scans. So the model travels between them and the scans stay where they are.",
     decisions: [
@@ -132,7 +134,6 @@ export const PROJECTS: Project[] = [
     links: [
       { label: "Read the paper", href: "https://doi.org/10.7717/peerj-cs.3942" },
     ],
-    color: "sky",
   },
 ];
 

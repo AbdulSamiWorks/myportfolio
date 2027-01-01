@@ -45,8 +45,8 @@ export function ProjectCard({ project, full = false }: { project: Project; full?
 
       <div>
         <dl className="space-y-5">
-          {project.decisions.map(({ problem, decision }) => (
-            <div key={problem}>
+          {project.decisions.map(({ problem, decision }, index) => (
+            <div key={problem} className={!full && index > 0 ? "hidden lg:block" : ""}>
               <dt className="font-semibold leading-snug">{problem}</dt>
               <dd className="mt-1.5 leading-relaxed text-soft">{decision}</dd>
             </div>
@@ -56,10 +56,16 @@ export function ProjectCard({ project, full = false }: { project: Project; full?
         {full && (
           <>
             <h3 className="mt-8 font-semibold">How it works</h3>
-            <ol className="mt-2 list-outside list-decimal space-y-2 pl-5 text-soft marker:text-soft">
-              {project.steps.map((step) => (
-                <li key={step} className="pl-1">
-                  {step}
+            <ol className="mt-3.5">
+              {project.steps.map((step, index) => (
+                <li key={step} className="group/step relative flex gap-3.5 pb-4 last:pb-0">
+                  <span className="absolute bottom-0 left-[0.87rem] top-7 w-px bg-ink/15 group-last/step:hidden" aria-hidden />
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[0.92rem] font-semibold ${block}`}
+                  >
+                    {index + 1}
+                  </span>
+                  <span className="pt-0.5 leading-snug text-soft">{step}</span>
                 </li>
               ))}
             </ol>
@@ -71,13 +77,19 @@ export function ProjectCard({ project, full = false }: { project: Project; full?
 
         <div className="mt-7 flex flex-wrap gap-2.5 empty:hidden">
           {project.links.map(({ label, href }) => (
-            <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="btn-main">
+            <a
+              key={href}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-main grow sm:grow-0"
+            >
               {label}
               <ExternalLink size={17} />
             </a>
           ))}
           {!full && (
-            <Link to={`/projects#${project.id}`} className="btn-plain">
+            <Link to={`/projects#${project.id}`} className="btn-plain grow sm:grow-0">
               How it works
               <ArrowRight size={17} />
             </Link>

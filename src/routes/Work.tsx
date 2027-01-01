@@ -10,53 +10,68 @@ import { useSide } from "../ui/side.ts";
 export default function Work() {
   const { first } = useSide();
   const projects = [...PROJECTS].sort((a, b) => Number(b.id === first) - Number(a.id === first));
+  const parts = [
+    ...projects.map(({ id, short }) => ({ id: id as string, label: short })),
+    { id: "products", label: "Live products" },
+    { id: "smaller", label: "Smaller things" },
+  ];
   return (
     <>
       <PageHead page={PAGES.work} />
-      <div className="wrap pb-20 pt-32 sm:pb-28 sm:pt-40">
+      <div className="wrap pb-16 pt-28 sm:pb-28 sm:pt-40">
         <h1 className="title-xl max-w-3xl">Work, with the decisions behind it</h1>
-        <p className="mt-5 max-w-2xl text-lg text-soft">
+        <p className="mt-4 max-w-2xl text-lg text-soft sm:mt-5">
           Four things I designed and built. Each one has something you can try right here.
         </p>
 
-        <div className="mt-14 space-y-16 sm:space-y-24">
+        {/* On a phone this is one row to swipe, so nobody has to scroll past everything. */}
+        <nav aria-label="On this page" className="swipe-row mt-6">
+          {parts.map(({ id, label }) => (
+            <a key={id} href={`#${id}`} className="chip shrink-0">
+              {label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="mt-12 space-y-16 sm:mt-16 sm:space-y-28">
           {projects.map((project) => (
             <ProjectCard key={project.id} project={project} full />
           ))}
         </div>
 
-        <h2 className="title-lg mt-24">Live products</h2>
-        <p className="mb-8 mt-3 max-w-2xl text-lg text-soft">
-          At {SITE.employer} I've shipped 80+ features across these three.
-        </p>
-        <Products />
+        <section id="products" className="pt-16 sm:pt-28">
+          <h2 className="title-lg">Live products</h2>
+          <p className="mb-6 mt-3 max-w-2xl text-lg text-soft sm:mb-8">
+            At {SITE.employer} I've shipped 80+ features across these three.
+          </p>
+          <Products />
+        </section>
 
-        <h2 className="title-lg mt-24">Smaller things</h2>
-        <ul className="mt-8 border-t border-line">
-          {SMALL_PROJECTS.map(({ name, what, stack, link }) => (
-            <li
-              key={name}
-              className="grid gap-x-8 gap-y-1 border-b border-line py-4 lg:grid-cols-[14rem_1fr_16rem_6.5rem] lg:items-baseline"
-            >
-              <h3 className="font-semibold">{name}</h3>
-              <p className="leading-snug">{what}</p>
-              <p className="text-[0.95rem] leading-snug text-soft">{stack}</p>
-              {link ? (
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link inline-flex items-center gap-1.5 justify-self-start lg:justify-self-end"
-                >
-                  {link.label}
-                  <ExternalLink size={15} />
-                </a>
-              ) : (
-                <span />
-              )}
-            </li>
-          ))}
-        </ul>
+        <section id="smaller" className="pt-16 sm:pt-28">
+          <h2 className="title-lg mb-6 sm:mb-8">Smaller things</h2>
+          <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            {SMALL_PROJECTS.map(({ name, what, stack, link }) => (
+              <li key={name} className="panel p-5">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="font-semibold">{name}</h3>
+                  {link && (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link inline-flex shrink-0 items-center gap-1.5"
+                    >
+                      {link.label}
+                      <ExternalLink size={15} />
+                    </a>
+                  )}
+                </div>
+                <p className="mt-1 leading-snug">{what}</p>
+                <p className="mt-2 text-[0.95rem] leading-snug text-soft">{stack}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </>
   );

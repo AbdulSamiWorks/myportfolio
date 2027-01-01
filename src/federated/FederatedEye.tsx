@@ -120,15 +120,15 @@ export function FederatedEye() {
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
-            className="chip"
+            className="chip grow justify-center sm:grow-0"
             onClick={() => restart(topology === "server" ? "ring" : "server")}
           >
             {topology === "server" ? <ServerOff size={18} /> : <Server size={18} />}
             {topology === "server" ? "Remove the server" : "Bring the server back"}
           </button>
-          <button type="button" className="chip" onClick={() => restart(topology)}>
+          <button type="button" className="chip grow justify-center sm:grow-0" onClick={() => restart(topology)}>
             <RotateCcw size={18} />
-            Start again
+            Restart
           </button>
         </div>
         <p className="mt-3 text-[0.88rem] leading-snug text-soft">

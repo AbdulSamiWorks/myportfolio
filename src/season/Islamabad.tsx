@@ -161,9 +161,10 @@ export function Islamabad({ children }: { children: ReactNode }) {
           {wet && <RainLines />}
         </svg>
 
-        <p className="absolute bottom-4 left-4 z-10 max-w-[17rem] rounded-lg border border-line bg-surface px-3.5 py-2 text-[0.95rem] font-medium leading-snug text-ink sm:left-6 sm:max-w-none lg:left-8">
+        <p className="absolute bottom-3 left-3 z-10 rounded-lg border border-line bg-surface px-3 py-1.5 text-[0.9rem] font-medium leading-snug text-ink sm:bottom-4 sm:left-6 sm:px-3.5 sm:py-2 sm:text-[0.95rem] lg:left-8">
           {clock(now)} in Islamabad
-          {weather && `, ${weather.temperature}° and ${describeWeather(weather)}`}
+          {weather && `, ${weather.temperature}°`}
+          {weather && <span className="hidden sm:inline"> and {describeWeather(weather)}</span>}
         </p>
       </div>
     </div>

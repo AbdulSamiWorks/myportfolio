@@ -94,7 +94,7 @@ export function LayerLab() {
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className="chip" onClick={() => setApart((value) => !value)}>
             {apart ? <Layers2 size={18} /> : <Layers3 size={18} />}
-            {apart ? "Put it back together" : "Pull the layers apart"}
+            {apart ? "Put back" : "Pull apart"}
           </button>
           {PALETTES.map((option, index) => (
             <button

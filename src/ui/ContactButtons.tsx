@@ -20,8 +20,8 @@ export function ContactButtons() {
   };
 
   return (
-    <div className="flex flex-wrap gap-2.5">
-      <a href={`mailto:${SITE.email}`} className="btn-main">
+    <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
+      <a href={`mailto:${SITE.email}`} className="btn-main col-span-2">
         <Mail size={18} />
         {SITE.email}
       </a>
@@ -33,7 +33,7 @@ export function ContactButtons() {
         <FaLinkedin size={18} />
         LinkedIn
       </a>
-      <a href={cv.href} target="_blank" rel="noopener" className="btn-plain">
+      <a href={cv.href} target="_blank" rel="noopener" className="btn-plain col-span-2">
         <FileText size={18} />
         {cv.label}
       </a>

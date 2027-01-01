@@ -81,9 +81,18 @@ export function BusyShop() {
         <Ledge border={0} />
       </div>
       <div className="px-5 pb-1 pt-5 sm:px-6">
-        <h2 className="title-md">
-          Try to break this app
-        </h2>
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="title-md">Try to break this app</h2>
+          <button
+            type="button"
+            className="chip -my-1 -mr-1.5"
+            aria-label={paused ? "Play" : "Pause"}
+            title={paused ? "Play" : "Pause"}
+            onClick={() => setPaused((value) => !value)}
+          >
+            {paused ? <Play size={17} /> : <Pause size={17} />}
+          </button>
+        </div>
         <p className="mt-1.5 text-[0.97rem] leading-snug text-soft">
           An online shop, live in your browser. Each dot is a shopper asking for a page. It turns
           green when the answer is on its way back.
@@ -129,7 +138,7 @@ export function BusyShop() {
         <div className="mt-2.5 flex flex-wrap gap-2">
           <button
             type="button"
-            className="chip"
+            className="chip grow justify-center sm:grow-0"
             aria-pressed={report.rushing}
             onClick={() => change((app) => app.rush())}
           >
@@ -138,20 +147,14 @@ export function BusyShop() {
           </button>
           <button
             type="button"
-            className="chip"
+            className="chip grow justify-center sm:grow-0"
             onClick={() => change((app) => app.switchCache(!app.cacheOn))}
           >
             {report.cacheOn ? <Database size={18} /> : <DatabaseZap size={18} />}
-            {report.cacheOn ? "Turn the cache off" : "Turn the cache on"}
-          </button>
-          <button
-            type="button"
-            className="chip"
-            aria-label={paused ? "Play" : "Pause"}
-            title={paused ? "Play" : "Pause"}
-            onClick={() => setPaused((value) => !value)}
-          >
-            {paused ? <Play size={18} /> : <Pause size={18} />}
+            <span>
+              <span className="hidden sm:inline">Turn the cache {report.cacheOn ? "off" : "on"}</span>
+              <span className="sm:hidden">Cache {report.cacheOn ? "off" : "on"}</span>
+            </span>
           </button>
         </div>
         <p className="mt-3 text-[0.88rem] leading-snug text-soft">
