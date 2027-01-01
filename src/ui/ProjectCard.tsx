@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronDown, ExternalLink } from "lucide-react";
 import type { Project } from "../content/work.ts";
+import { Hospitals } from "../systems/Hospitals.tsx";
 import { OfflineExam } from "../systems/OfflineExam.tsx";
 import { SourcedAnswer } from "../systems/SourcedAnswer.tsx";
 import { ExamPhones } from "../visuals/ExamPhones.tsx";
@@ -22,7 +23,7 @@ interface Look {
 const LOOKS: Record<Project["id"], Look> = {
   "pak-law-ai": { Demo: SourcedAnswer, More: LawDesk, moreLabel: "See a question and its answer", block: "bg-tint" },
   "text-to-design": { Demo: LayerLab, block: "bg-two" },
-  "eye-disease": { Demo: EyeCase, block: "bg-two" },
+  "eye-disease": { Demo: Hospitals, More: EyeCase, block: "bg-two" },
   "exam-room": { Demo: OfflineExam, More: ExamPhones, block: "bg-three" },
 };
 

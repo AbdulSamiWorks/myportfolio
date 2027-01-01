@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSeason, wantsStill } from "../season/store.ts";
 import type { World } from "./world.ts";
-
-export const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Puts a world on a canvas. It runs only while someone can see it, so it doesn't
@@ -15,6 +14,7 @@ export function useWorld<W extends World>(create: (canvas: HTMLCanvasElement, st
   const busy = useRef(false);
   const inSight = useRef(false);
   const [width, setWidth] = useState(0);
+  const { on } = useSeason();
 
   const update = useCallback(() => {
     if (!paused && (inSight.current || busy.current)) world.current?.play();
@@ -22,7 +22,7 @@ export function useWorld<W extends World>(create: (canvas: HTMLCanvasElement, st
   }, [paused]);
 
   useEffect(() => {
-    const made = firstCreate.current(canvas.current!, lessMotion());
+    const made = firstCreate.current(canvas.current!, wantsStill());
     world.current = made;
     const size = new ResizeObserver(([entry]) => {
       const width = Math.round(entry.contentRect.width);
@@ -37,6 +37,8 @@ export function useWorld<W extends World>(create: (canvas: HTMLCanvasElement, st
       world.current = null;
     };
   }, []);
+
+  useEffect(() => world.current?.keepStill(wantsStill()), [on]);
 
   useEffect(() => {
     update();

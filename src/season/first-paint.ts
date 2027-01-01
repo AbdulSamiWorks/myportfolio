@@ -11,5 +11,6 @@ const asked = new URLSearchParams(window.location.search).get("scene");
 const scene = asked && asked in SCENES ? (asked as SceneId) : sceneFor(new Date(), null);
 
 root.dataset.scene = scene;
+if (!savedOn()) root.dataset.still = "";
 // Special days have a shelf with drawings above the headline. Keep its place.
-if (SCENES[scene].greeting && savedOn()) root.dataset.shelf = "";
+else if (SCENES[scene].greeting) root.dataset.shelf = "";

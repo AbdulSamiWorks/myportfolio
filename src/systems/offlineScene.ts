@@ -18,9 +18,9 @@ export const OFFLINE_SHAPE: Shape = {
   top: 1.95,
   trees: [
     [2.75, 0.05, 0.84],
-    [3.75, 0.4, 0.56],
     [9.75, 1.45, 0.6],
   ],
+  own: [[3.9, 0.48, 0.76]],
 };
 
 const ROWS = [0.75, MIDDLE, 5.05];

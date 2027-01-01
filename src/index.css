@@ -246,6 +246,13 @@
   }
 }
 
+/* The visitor turned everything that moves off, with the button in the top bar. */
+[data-still] *,
+[data-still] *::before,
+[data-still] *::after {
+  animation: none !important;
+}
+
 /* ---- On a special day the page is built with an empty place for that day's
    shelf (see src/season/Vignette.tsx), exactly as tall as the real one. ---- */
 .shelf-space {

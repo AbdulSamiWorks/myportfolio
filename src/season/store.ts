@@ -35,13 +35,14 @@ let season: Season = {
 };
 
 /**
- * The day's colours hang on this one attribute (see colours.css). They stay when
- * the effects are off: they are how the site looks today, not something moving.
+ * The day's colours hang on one attribute (see colours.css). They stay when the
+ * effects are off: they are how the site looks today, not something moving.
  * On Android the browser's own bar takes the colour of the sky too.
  */
 function dress(): void {
   const root = document.documentElement;
   root.dataset.scene = (season.trying ?? season.live).id;
+  root.toggleAttribute("data-still", !season.on);
   const sky = getComputedStyle(root).getPropertyValue("--sky").trim().split(/\s+/).join(", ");
   document.head.querySelector('meta[name="theme-color"]')?.setAttribute("content", `rgb(${sky})`);
 }
@@ -64,8 +65,7 @@ function update(change: Partial<Season>): void {
 
 /** One set of colours melts into the next, where the browser can do that. */
 function fade(change: () => void): void {
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (still || document.hidden || !("startViewTransition" in document)) change();
+  if (wantsStill() || document.hidden || !("startViewTransition" in document)) change();
   else document.startViewTransition(change);
 }
 
@@ -80,6 +80,11 @@ export function useSeason(): Season {
     () => season,
     () => NOT_KNOWN,
   );
+}
+
+/** Nothing should move: the visitor's device asks for that, or they turned it off here. */
+export function wantsStill(): boolean {
+  return !season.on || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** The scene on screen right now, or null when effects are off. */

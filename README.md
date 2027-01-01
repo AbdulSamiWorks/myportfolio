@@ -32,8 +32,10 @@ example `/?for=AI+Engineer+at+Acme&ask=python.rag.kubernetes`.
 - **An exam that survives lost internet** (`src/systems/`). Cut the connection in the middle of a
   test. It follows the same rules as my real exam platform, and a test breaks the connection 400
   times to prove that no answer gets lost and none counts twice.
-- **Small worlds, drawn by hand** (`src/world/`). All of these use one small kit for soft 3D blocks on
-  a plain canvas: no library, no images. It takes the colours, the snow and the trees of the day.
+- **Small worlds, drawn by hand** (`src/world/`). The live system, the exam, the assistant and the five
+  hospitals use one small kit for soft 3D blocks on a plain canvas: no library, no images. It takes
+  the colours and trees of the day, and on every plate stands something that belongs to it: a
+  snowman in winter, a lantern in Ramadan, a goat on Eid al-Adha, the flag on 14 August.
 - **A reader for job posts** (`src/match/`). It marks every skill that has proof on this site and
   picks the fewest places that cover them all. It runs in the browser and sends nothing. The tests
   hold the traps from real posts: "medical insurance" isn't medical AI, "react quickly" isn't React,
@@ -55,7 +57,7 @@ example `/?for=AI+Engineer+at+Acme&ask=python.rag.kubernetes`.
 
 Add `?scene=` to the address: `new-year`, `ramadan`, `eid-al-fitr`, `eid-al-adha`,
 `independence-day`, `christmas`, `winter`, `spring`, `summer`, `autumn`, `rain` or `snow`. The button
-in the top bar does the same. It can also stop everything that moves.
+in the top bar does the same. It can also turn off everything that moves, here and in the demos.
 
 ## Change something
 

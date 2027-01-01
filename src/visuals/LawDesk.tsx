@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
+import { wantsStill } from "../season/store.ts";
 import { useSeen } from "../ui/useSeen.ts";
 
 type Language = "en" | "ur";
@@ -70,7 +71,7 @@ export function LawDesk() {
 
   useEffect(() => {
     if (!seen) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (wantsStill()) {
       setStep(3);
       return;
     }

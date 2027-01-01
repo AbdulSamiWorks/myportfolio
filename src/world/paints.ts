@@ -1,6 +1,13 @@
 import { blend, type Look } from "../shared/draw.ts";
 import type { Paint } from "./iso.ts";
 
+/** One colour on a block, with the light from the left. */
+export const shaded = (color: string, { surface, ink }: Look): Paint => ({
+  top: blend(color, surface, 0.3),
+  left: color,
+  right: blend(color, ink, 0.24),
+});
+
 /** Every paint in the worlds comes from the day's own colours. */
 export function paintsFrom({ surface, tint, two, three, mid, accent, ink, line, snow, page, ...look }: Look) {
   const block = (top: string, left: string, right: string): Paint => ({ top, left, right });

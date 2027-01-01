@@ -186,9 +186,9 @@ export const SHAPE: Shape = {
   top: 1.3,
   trees: [
     [1.3, 0.1, 0.88],
-    [2.65, 0.02, 0.6],
     [6.35, 0, 0.64],
   ],
+  own: [[2.4, -0.02, 0.8]],
 };
 
 export interface Layout extends Size {

@@ -1,6 +1,7 @@
 import type { SceneId } from "../season/scenes.ts";
 import { blend, drawDot, type Look } from "../shared/draw.ts";
 import { GOLD, LEAF, ROSE, WOOD } from "../shared/paints.ts";
+import { drawBall, drawStar } from "./dayThings.ts";
 import type { View } from "./iso.ts";
 
 type Kind = "pine" | "round";
@@ -15,15 +16,16 @@ export interface Tree {
   snow: boolean;
   /** Small things hanging in it. */
   dots: string[];
+  star?: boolean;
 }
 
 /** A free place on a plate, and how big the tree there can be. */
 export type Spot = [x: number, y: number, size: number];
 
 const PINE = "rgb(86, 148, 120)";
-const KINDS: Record<SceneId, Pick<Tree, "kind" | "color" | "snow" | "dots">> = {
+const KINDS: Record<SceneId, Omit<Tree, "x" | "y" | "size">> = {
   "new-year": { kind: "pine", color: PINE, snow: true, dots: [GOLD] },
-  christmas: { kind: "pine", color: PINE, snow: true, dots: [GOLD, ROSE] },
+  christmas: { kind: "pine", color: PINE, snow: true, dots: [GOLD, ROSE], star: true },
   winter: { kind: "pine", color: PINE, snow: true, dots: [] },
   snow: { kind: "pine", color: PINE, snow: true, dots: [] },
   spring: { kind: "round", color: ROSE, snow: false, dots: ["#FFFFFF"] },
@@ -41,16 +43,13 @@ export function treesFor(scene: SceneId, spots: Spot[]): Tree[] {
   return spots.map(([x, y, size]) => ({ x, y, size, ...dressed }));
 }
 
-const hex = (color: string) =>
-  color.startsWith("#") ? `rgb(${[1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16)).join(", ")})` : color;
-
 /** A small tree. It sways a little, and its left side is in the light. */
 export function drawTree(c: CanvasRenderingContext2D, view: View, tree: Tree, rise: number, look: Look, time: number): void {
   if (rise <= 0) return;
   const unit = view.unit * tree.size * rise;
   const foot = view.at(tree.x, tree.y);
-  const lean = Number.isFinite(time) ? Math.sin(time / 1400 + tree.x) * unit * 0.025 : 0;
-  const light = hex(tree.color);
+  const lean = Math.sin(time / 1400 + tree.x) * unit * 0.025;
+  const light = tree.color;
   const dark = blend(light, look.ink, 0.22);
 
   c.globalAlpha = 0.16;
@@ -64,13 +63,7 @@ export function drawTree(c: CanvasRenderingContext2D, view: View, tree: Tree, ri
 
   if (tree.kind === "round") {
     const top = { x: foot.x + lean, y: foot.y - unit * 0.92 };
-    drawDot(c, top, dark, unit * 0.58);
-    c.save();
-    c.beginPath();
-    c.arc(top.x, top.y, unit * 0.58, 0, Math.PI * 2);
-    c.clip();
-    drawDot(c, { x: top.x - unit * 0.16, y: top.y - unit * 0.14 }, light, unit * 0.55);
-    c.restore();
+    drawBall(c, top, unit * 0.58, unit * 0.58, light, dark);
     tree.dots.forEach((color, kind) => {
       for (let dot = 0; dot < 4; dot++) {
         const turn = dot * 1.7 + kind * 0.8 + tree.x;
@@ -114,4 +107,5 @@ export function drawTree(c: CanvasRenderingContext2D, view: View, tree: Tree, ri
       drawDot(c, { x: foot.x + Math.cos(turn) * unit * (0.36 - dot * 0.06), y: foot.y - unit * up }, color, unit * 0.055);
     }
   });
+  if (tree.star) drawStar(c, { x: foot.x + lean * 2, y: foot.y - unit * 1.84 }, unit * 0.2, GOLD);
 }

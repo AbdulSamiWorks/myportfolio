@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { lessMotion, useWorld } from "../world/useWorld.ts";
+import { wantsStill } from "../season/store.ts";
+import { useWorld } from "../world/useWorld.ts";
 import { layoutFor } from "./plan.ts";
 import { ScenePainter, type Report } from "./scene.ts";
 import { Simulation } from "./simulation.ts";
@@ -39,7 +40,7 @@ export function useSystem() {
    */
   const send = useCallback(
     (topic: number, found: string[]): number | null => {
-      if (!app.current || !world.current || lessMotion()) return null;
+      if (!app.current || !world.current || wantsStill()) return null;
       world.current.teach(topic, found);
       waitingFor.current = app.current.ask(topic);
       busy.current = true;

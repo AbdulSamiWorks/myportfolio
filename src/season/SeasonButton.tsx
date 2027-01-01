@@ -130,7 +130,7 @@ export function SeasonButton() {
               </button>
             )}
             <button type="button" className="link" onClick={() => setSeasonOn(!on)}>
-              {on ? "Turn the effects off" : "Turn the effects on"}
+              {on ? "Turn off effects and movement" : "Turn them on again"}
             </button>
           </div>
         </div>

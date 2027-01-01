@@ -19,8 +19,8 @@ export const SOURCED_SHAPE: Shape = {
   top: 2.3,
   trees: [
     [2.5, 5.5, 0.82],
-    [3.45, 5.62, 0.56],
   ],
+  own: [[3.5, 5.6, 0.68]],
 };
 
 const DOCUMENTS: Block = { x: 1.15, y: 1.25, w: 1.75, d: 1.4, r: 0.1 };

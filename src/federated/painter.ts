@@ -82,7 +82,8 @@ export class EyePainter {
   private readonly context: CanvasRenderingContext2D;
   private readonly simulation: Simulation;
   private readonly report: (progress: Progress) => void;
-  private readonly still: boolean;
+  private still: boolean;
+  private playing = false;
   private readonly tiles = document.createElement("canvas");
   private readonly shown = new Uint8Array(COLUMNS * ROWS);
   private readonly target = new Uint8Array(COLUMNS * ROWS);
@@ -159,7 +160,18 @@ export class EyePainter {
     this.tell();
   }
 
+  /** Someone stopped everything that moves, or let it move again. */
+  keepStill(still: boolean): void {
+    if (still === this.still) return;
+    const { playing } = this;
+    this.pause();
+    this.still = still;
+    this.draw(performance.now());
+    if (playing) this.play();
+  }
+
   play(): void {
+    this.playing = true;
     if (this.still) {
       this.playWithoutMotion();
       return;
@@ -172,6 +184,7 @@ export class EyePainter {
   }
 
   pause(): void {
+    this.playing = false;
     cancelAnimationFrame(this.frame);
     window.clearTimeout(this.timer);
     this.frame = 0;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Search, SearchX } from "lucide-react";
 import { Stage } from "../world/Stage.tsx";
+import { useSpoken } from "../world/useSpoken.ts";
 import { useWorld } from "../world/useWorld.ts";
 import { SOURCED_SHAPE, SourcedScene, type Part } from "./sourcedScene.ts";
 
@@ -8,6 +9,7 @@ import { SOURCED_SHAPE, SourcedScene, type Part } from "./sourcedScene.ts";
 export function SourcedAnswer() {
   const [{ part, withSearch }, setNow] = useState<{ part: Part; withSearch: boolean }>({ part: "asking", withSearch: true });
   const [on, setOn] = useState(true);
+  const { live, speak } = useSpoken();
   const { stage, canvas, world } = useWorld(
     (canvas, still) => new SourcedScene(canvas, still, (part, withSearch) => setNow({ part, withSearch })),
   );
@@ -15,6 +17,7 @@ export function SourcedAnswer() {
   const toggle = () => {
     world.current?.switchSearch(!on);
     setOn(!on);
+    speak();
   };
 
   return (
@@ -30,7 +33,7 @@ export function SourcedAnswer() {
           {on ? <SearchX size={18} /> : <Search size={18} />}
           {on ? "Take the search away" : "Give the search back"}
         </button>
-        <p className="mt-3.5 min-h-[2.8em] leading-snug" aria-live="polite">
+        <p className="mt-3.5 min-h-[2.8em] leading-snug" aria-live={live}>
           {withSearch ? WITH[part] : WITHOUT[part]}
         </p>
       </div>

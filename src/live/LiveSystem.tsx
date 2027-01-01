@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUp, Database, Pause, Play, ServerCrash, Users } from "
 import { ask, getReady, open } from "../ask/load.ts";
 import type { Reply } from "../ask/search.ts";
 import { handOver, isJobPost } from "../match/handover.ts";
+import { wantsStill } from "../season/store.ts";
 import { Stage as WorldStage } from "../world/Stage.tsx";
 import { SHAPE } from "./plan.ts";
 import type { Report } from "./scene.ts";
@@ -321,7 +322,7 @@ function Arrives({ onShown, children }: { onShown: () => void; children: ReactNo
   const shown = useRef(onShown);
   useEffect(() => {
     shown.current();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (wantsStill()) return;
     holder.current?.animate(
       [
         { opacity: 0, transform: "translateY(5px)" },

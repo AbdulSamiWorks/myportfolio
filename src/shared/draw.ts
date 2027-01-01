@@ -31,10 +31,16 @@ export function readLook(): Look {
   ) as Look;
 }
 
-/** A colour between two others, `t` of the way. Both are written like rgb(1, 2, 3). */
+/** The red, green and blue of a colour written like rgb(1, 2, 3) or #010203. */
+function partsOf(color: string): number[] {
+  if (color.startsWith("#")) return [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
+  return color.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+}
+
+/** A colour between two others, `t` of the way. */
 export function blend(from: string, to: string, t: number): string {
-  const [a, b] = [from, to].map((color) => color.match(/[\d.]+/g)!.map(Number));
-  return `rgb(${a.slice(0, 3).map((value, index) => Math.round(value + (b[index] - value) * t)).join(", ")})`;
+  const [a, b] = [partsOf(from), partsOf(to)];
+  return `rgb(${a.map((value, index) => Math.round(value + (b[index] - value) * t)).join(", ")})`;
 }
 
 /** Runs when the day's colours change. */

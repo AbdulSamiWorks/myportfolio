@@ -1,5 +1,6 @@
 import { SCENES, type SceneId } from "../season/scenes.ts";
 import { font, readLook, whenLookChanges, type Look } from "../shared/draw.ts";
+import { drawDayThing, drawFireworks } from "./dayThings.ts";
 import { drawBlock, frontEdge, tracePlane, View, type Block } from "./iso.ts";
 import { paintsFrom, type Paints } from "./paints.ts";
 import type { Track } from "./track.ts";
@@ -16,6 +17,8 @@ export interface Shape {
   top: number;
   /** Free places for the trees of the season. */
   trees: Spot[];
+  /** Where the day's own things stand: a lantern in Ramadan, a snowman in winter. */
+  own: Spot[];
 }
 
 export interface Size {
@@ -48,6 +51,7 @@ export const PLATE_THICK = 0.3;
 /** A world builds itself up when it first comes into view. */
 export const RISE = 620;
 const RISE_GAP = 70;
+const LONG_BUILT = 10_000;
 
 /**
  * What the small drawn worlds have in common: the canvas, the day's colours, the
@@ -63,6 +67,7 @@ export abstract class World {
   protected age = 0;
   /** Everything that never moves is drawn once. */
   private readonly floor = document.createElement("canvas");
+  private scene: SceneId = "winter";
   private trees: ReturnType<typeof treesFor> = [];
   private ratio = 1;
   private frame = 0;
@@ -70,13 +75,14 @@ export abstract class World {
   private last = 0;
   private skipped = false;
   private cost = 0;
+  private playing = false;
   private readonly forgetLook: () => void;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly shape: Shape,
-    /** For people who asked for less motion: it changes twice a second and nothing travels. */
-    protected readonly still: boolean,
+    /** For people who want less motion: it changes twice a second and nothing travels. */
+    protected still: boolean,
   ) {
     this.c = canvas.getContext("2d")!;
     this.size = sizeFor(shape, 600);
@@ -106,9 +112,9 @@ export abstract class World {
   private dress(): void {
     this.look = readLook();
     this.paints = paintsFrom(this.look);
-    const scene = (document.documentElement.dataset.scene ?? "winter") as SceneId;
-    this.trees = treesFor(scene, this.shape.trees);
-    this.snowy = SCENES[scene]?.air === "snow";
+    this.scene = (document.documentElement.dataset.scene ?? "winter") as SceneId;
+    this.trees = treesFor(this.scene, this.shape.trees);
+    this.snowy = SCENES[this.scene]?.air === "snow";
   }
 
   resize(width: number): void {
@@ -122,7 +128,19 @@ export abstract class World {
     this.draw();
   }
 
+  /** Someone stopped everything that moves, or let it move again. */
+  keepStill(still: boolean): void {
+    if (still === this.still) return;
+    const { playing } = this;
+    this.pause();
+    this.still = still;
+    this.age = still ? Infinity : LONG_BUILT;
+    this.draw();
+    if (playing) this.play();
+  }
+
   play(): void {
+    this.playing = true;
     if (this.frame !== 0 || this.timer !== 0) return;
     if (this.still) {
       this.timer = window.setInterval(() => {
@@ -136,6 +154,7 @@ export abstract class World {
   }
 
   pause(): void {
+    this.playing = false;
     cancelAnimationFrame(this.frame);
     window.clearInterval(this.timer);
     this.frame = 0;
@@ -193,12 +212,18 @@ export abstract class World {
     c.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     c.clearRect(0, 0, width, height);
     c.drawImage(this.floor, 0, 0, width, height);
+    const time = this.still ? 0 : this.age;
     const trees = this.trees.map((tree, index): Thing => [
       tree.x + tree.y,
-      () => drawTree(c, view, tree, this.risen(8 + index), this.look, this.age),
+      () => drawTree(c, view, tree, this.risen(8 + index), this.look, time),
     ]);
-    [...this.things(c, view), ...trees].sort(([a], [b]) => a - b).forEach(([, draw]) => draw());
+    const own = this.shape.own.map((spot, index): Thing => [
+      spot[0] + spot[1],
+      () => drawDayThing(c, view, this.scene, spot, this.risen(10 + index), this.look, time),
+    ]);
+    [...this.things(c, view), ...trees, ...own].sort(([a], [b]) => a - b).forEach(([, draw]) => draw());
     this.drawAbove?.(c, view);
+    if (this.scene === "new-year") drawFireworks(c, width, height, this.look, time);
     this.drawNames(c, view);
   }
 

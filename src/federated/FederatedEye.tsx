@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { RotateCcw, Server, ServerOff } from "lucide-react";
 import { Ledge } from "../season/SeasonLayer.tsx";
+import { useSeason, wantsStill } from "../season/store.ts";
 import { Meter } from "../ui/Meter.tsx";
 import { WEIGHT_COUNT } from "./network.ts";
 import { EyePainter, HOSPITALS, layoutFor, SHAPE, type Progress } from "./painter.ts";
@@ -24,11 +25,11 @@ export function FederatedEye() {
   const [progress, setProgress] = useState(START);
   const [plugged, setPlugged] = useState<boolean[]>(HOSPITALS.map(() => true));
   const [topology, setTopology] = useState<Topology>("server");
+  const { on } = useSeason();
 
   useEffect(() => {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const model = new Simulation();
-    const eye = new EyePainter(canvas.current!, model, still, setProgress);
+    const eye = new EyePainter(canvas.current!, model, wantsStill(), setProgress);
     simulation.current = model;
     painter.current = eye;
 
@@ -53,6 +54,8 @@ export function FederatedEye() {
       eye.destroy();
     };
   }, []);
+
+  useEffect(() => painter.current?.keepStill(wantsStill()), [on]);
 
   const toggle = (hospital: number) => {
     const next = plugged.map((on, index) => (index === hospital ? !on : on));

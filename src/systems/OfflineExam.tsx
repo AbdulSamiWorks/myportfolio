@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Wifi, WifiOff } from "lucide-react";
 import { Stage } from "../world/Stage.tsx";
+import { useSpoken } from "../world/useSpoken.ts";
 import { useWorld } from "../world/useWorld.ts";
 import { OfflineExam as Exam } from "./offlineExam.ts";
 import { OFFLINE_SHAPE, OfflineScene } from "./offlineScene.ts";
@@ -21,6 +22,7 @@ export function OfflineExam() {
   const exam = useRef<Exam | null>(null);
   const [report, setReport] = useState(START);
   const cameBack = useRef(false);
+  const { live, speak } = useSpoken();
   const { stage, canvas } = useWorld((canvas, still) => {
     const app = new Exam();
     exam.current = app;
@@ -37,6 +39,7 @@ export function OfflineExam() {
     if (!exam.current) return;
     exam.current.connect(!exam.current.online);
     cameBack.current = exam.current.online;
+    speak();
     setReport((now) => ({ ...now, online: exam.current!.online, catchingUp: cameBack.current }));
   };
 
@@ -69,7 +72,7 @@ export function OfflineExam() {
             ))}
           </dl>
         </div>
-        <p className="mt-3.5 min-h-[2.8em] leading-snug" aria-live="polite">
+        <p className="mt-3.5 min-h-[2.8em] leading-snug" aria-live={live}>
           {story(report)}
         </p>
       </div>
