@@ -110,7 +110,7 @@ export function CertificateViewer({
                 href={verifyUrl(certificate)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="chip order-last w-full justify-center !border-ink !bg-ink text-page sm:order-none sm:w-auto"
+                className="chip order-last w-full justify-center !border-accent !bg-accent text-white sm:order-none sm:w-auto"
               >
                 Check it on Coursera
                 <ExternalLink size={16} />

@@ -66,7 +66,7 @@ export function Header() {
               href={cv.href}
               target="_blank"
               rel="noopener"
-              className="hidden h-11 items-center gap-2 rounded-xl bg-ink px-4 font-medium text-page transition-colors hover:bg-accent lg:flex"
+              className="hidden h-11 items-center gap-2 rounded-xl bg-accent px-4 font-medium text-white transition-colors hover:bg-ink lg:flex"
             >
               <FileText size={17} />
               {cv.label}
@@ -103,7 +103,7 @@ export function Header() {
               href={cv.href}
               target="_blank"
               rel="noopener"
-              className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-[1.05rem] font-medium text-page"
+              className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-[1.05rem] font-medium text-white"
             >
               <FileText size={18} />
               {cv.label}

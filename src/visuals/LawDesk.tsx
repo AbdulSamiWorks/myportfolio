@@ -117,7 +117,7 @@ export function LawDesk() {
               <span className="block text-[0.84rem] font-medium leading-tight">{passage.where}</span>
               <span className="mt-1 block text-[0.84rem] leading-tight text-soft">{passage.about}</span>
               {step >= 2 && passage.used && (
-                <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-page">
+                <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white">
                   <Check size={12} strokeWidth={3} />
                 </span>
               )}

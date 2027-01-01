@@ -1,0 +1,239 @@
+/* The colours of the day. The season store puts the scene's name on <html>, and
+ * everything on the page takes its colours from here: one strong colour for
+ * buttons and links, and three soft ones for the blocks. Text is always dark
+ * enough to read (4.5:1 or better on every background here).
+ *
+ *   sky, glow      the top of the page, fading down into --page
+ *   mid            a lighter accent, for drawings
+ *   eye-iris       the iris of the eye in the research demo
+ *   accent-night   the accent, light enough for the Islamabad picture at night
+ */
+
+/* New Year: the first sunrise of the year */
+:root,
+[data-scene="new-year"] {
+  --sky: 206 212 248;
+  --glow: 254 238 228;
+  --page: 253 250 246;
+  --ink: 37 42 80;
+  --soft: 82 88 115;
+  --line: 217 220 233;
+  --accent: 70 82 167;
+  --mid: 172 186 245;
+  --accent-night: 182 196 254;
+  --tint: 231 233 252;
+  --two: 254 231 218;
+  --three: 218 242 230;
+  --snow-edge: 180 188 223;
+  --flake: 157 165 204;
+  --eye-iris: 131 147 220;
+}
+
+/* Christmas: pine, berries and candle light */
+[data-scene="christmas"] {
+  --sky: 197 225 213;
+  --glow: 253 241 220;
+  --page: 252 250 245;
+  --ink: 15 52 40;
+  --soft: 71 96 86;
+  --line: 210 224 218;
+  --accent: 150 40 55;
+  --mid: 240 168 169;
+  --accent-night: 250 177 178;
+  --tint: 251 229 230;
+  --two: 212 240 224;
+  --three: 250 235 209;
+  --snow-edge: 166 194 182;
+  --flake: 144 176 163;
+  --eye-iris: 211 123 126;
+}
+
+/* Winter: cold air and hot chai */
+[data-scene="winter"] {
+  --sky: 186 222 243;
+  --glow: 237 247 252;
+  --page: 251 250 247;
+  --ink: 20 47 68;
+  --soft: 73 92 108;
+  --line: 211 222 232;
+  --accent: 0 97 137;
+  --mid: 150 197 226;
+  --accent-night: 156 207 239;
+  --tint: 219 238 248;
+  --two: 250 232 215;
+  --three: 218 239 227;
+  --snow-edge: 159 192 211;
+  --flake: 136 174 196;
+  --eye-iris: 94 161 200;
+}
+
+/* Snow: a pearl sky */
+[data-scene="snow"] {
+  --sky: 207 218 236;
+  --glow: 242 243 250;
+  --page: 249 250 253;
+  --ink: 33 46 69;
+  --soft: 80 90 108;
+  --line: 214 221 233;
+  --accent: 55 92 140;
+  --mid: 166 192 228;
+  --accent-night: 173 202 241;
+  --tint: 227 235 247;
+  --two: 238 230 245;
+  --three: 220 239 230;
+  --snow-edge: 172 188 209;
+  --flake: 152 169 193;
+  --eye-iris: 119 155 202;
+}
+
+/* Rain: slate, moss and wet brick */
+[data-scene="rain"] {
+  --sky: 187 215 226;
+  --glow: 228 241 243;
+  --page: 246 249 250;
+  --ink: 19 47 61;
+  --soft: 73 93 103;
+  --line: 209 223 230;
+  --accent: 7 92 112;
+  --mid: 154 198 212;
+  --accent-night: 160 208 224;
+  --tint: 216 235 242;
+  --two: 225 238 214;
+  --three: 253 226 217;
+  --snow-edge: 160 189 200;
+  --flake: 141 174 187;
+  --eye-iris: 101 163 182;
+}
+
+/* Ramadan: dusk, when the fast opens */
+[data-scene="ramadan"] {
+  --sky: 172 223 223;
+  --glow: 255 239 218;
+  --page: 253 250 243;
+  --ink: 0 50 55;
+  --soft: 66 95 99;
+  --line: 207 224 226;
+  --accent: 0 95 93;
+  --mid: 152 201 198;
+  --accent-night: 158 211 208;
+  --tint: 210 239 238;
+  --two: 253 233 204;
+  --three: 254 225 227;
+  --snow-edge: 154 196 195;
+  --flake: 129 178 178;
+  --eye-iris: 97 166 163;
+}
+
+/* Eid al-Fitr: roses, pistachio and sweets */
+[data-scene="eid-al-fitr"] {
+  --sky: 248 208 217;
+  --glow: 255 244 223;
+  --page: 254 250 245;
+  --ink: 68 32 50;
+  --soft: 109 80 93;
+  --line: 230 216 222;
+  --accent: 152 41 83;
+  --mid: 237 167 185;
+  --accent-night: 247 177 195;
+  --tint: 253 227 232;
+  --two: 222 240 213;
+  --three: 251 236 204;
+  --snow-edge: 219 177 186;
+  --flake: 200 153 163;
+  --eye-iris: 208 122 147;
+}
+
+/* Eid al-Adha: wheat and olive */
+[data-scene="eid-al-adha"] {
+  --sky: 239 224 184;
+  --glow: 252 246 229;
+  --page: 252 251 246;
+  --ink: 44 45 20;
+  --soft: 89 91 72;
+  --line: 220 222 208;
+  --accent: 76 91 32;
+  --mid: 183 196 157;
+  --accent-night: 192 206 163;
+  --tint: 232 237 210;
+  --two: 255 230 212;
+  --three: 254 228 223;
+  --snow-edge: 198 186 151;
+  --flake: 181 167 127;
+  --eye-iris: 144 160 107;
+}
+
+/* 14 August: the green of the flag, and jasmine */
+[data-scene="independence-day"] {
+  --sky: 186 230 201;
+  --glow: 242 250 241;
+  --page: 250 251 248;
+  --ink: 12 50 34;
+  --soft: 71 96 83;
+  --line: 210 224 217;
+  --accent: 0 98 55;
+  --mid: 153 204 171;
+  --accent-night: 160 215 179;
+  --tint: 215 241 223;
+  --two: 245 239 212;
+  --three: 216 238 246;
+  --snow-edge: 162 197 173;
+  --flake: 139 179 153;
+  --eye-iris: 99 170 127;
+}
+
+/* Spring: jacaranda, as in Islamabad in April */
+[data-scene="spring"] {
+  --sky: 223 207 243;
+  --glow: 255 238 241;
+  --page: 254 249 249;
+  --ink: 52 36 74;
+  --soft: 94 84 111;
+  --line: 222 218 231;
+  --accent: 106 68 160;
+  --mid: 198 178 237;
+  --accent-night: 207 187 247;
+  --tint: 238 230 250;
+  --two: 222 241 214;
+  --three: 254 227 233;
+  --snow-edge: 196 182 217;
+  --flake: 175 159 198;
+  --eye-iris: 163 136 210;
+}
+
+/* Summer: mangoes and their leaves */
+[data-scene="summer"] {
+  --sky: 250 223 179;
+  --glow: 254 248 226;
+  --page: 253 251 244;
+  --ink: 64 39 25;
+  --soft: 105 84 74;
+  --line: 231 217 210;
+  --accent: 163 70 11;
+  --mid: 236 173 144;
+  --accent-night: 247 183 153;
+  --tint: 255 233 210;
+  --two: 221 242 214;
+  --three: 254 226 225;
+  --snow-edge: 219 191 153;
+  --flake: 193 162 119;
+  --eye-iris: 208 130 92;
+}
+
+/* Autumn: chinar leaves */
+[data-scene="autumn"] {
+  --sky: 248 211 191;
+  --glow: 255 244 224;
+  --page: 253 250 245;
+  --ink: 65 33 25;
+  --soft: 108 83 75;
+  --line: 232 217 212;
+  --accent: 150 53 31;
+  --mid: 239 170 154;
+  --accent-night: 249 180 163;
+  --tint: 254 229 217;
+  --two: 249 236 199;
+  --three: 245 225 236;
+  --snow-edge: 217 177 156;
+  --flake: 202 156 133;
+  --eye-iris: 211 126 106;
+}

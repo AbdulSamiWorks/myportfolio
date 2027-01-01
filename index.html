@@ -6,17 +6,9 @@
     <title>%TITLE%</title>
     <meta name="description" content="%DESCRIPTION%" />
     <meta name="author" content="Abdul Sami" />
-    <meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#181A19" media="(prefers-color-scheme: dark)" />
-    <script>
-      // Before anything is drawn, so dark mode never flashes white.
-      (() => {
-        const dark = matchMedia("(prefers-color-scheme: dark)");
-        const follow = () => document.documentElement.classList.toggle("night", dark.matches);
-        dark.addEventListener("change", follow);
-        follow();
-      })();
-    </script>
+    <!-- Light for everyone. "only" also stops phones from darkening the page themselves. -->
+    <meta name="color-scheme" content="only light" />
+    <meta name="theme-color" content="#CED4F8" />
     <link rel="canonical" href="%PAGE_URL%" />
 
     <meta property="og:type" content="website" />

@@ -1,32 +1,14 @@
 /** What everything drawn on a canvas shares: the page's own colours, and a few shapes. */
-export interface Look {
-  page: string;
-  surface: string;
-  ink: string;
-  soft: string;
-  line: string;
-  accent: string;
-  tint: string;
-  sand: string;
-  warn: string;
-  snow: string;
-  "snow-edge": string;
-  flake: string;
-  "eye-skin": string;
-  "eye-white": string;
-  "eye-iris": string;
-  "eye-pupil": string;
-}
-
-const NAMES: (keyof Look)[] = [
+const NAMES = [
   "page",
   "surface",
   "ink",
   "soft",
   "line",
   "accent",
+  "mid",
   "tint",
-  "sand",
+  "good",
   "warn",
   "snow",
   "snow-edge",
@@ -35,27 +17,23 @@ const NAMES: (keyof Look)[] = [
   "eye-white",
   "eye-iris",
   "eye-pupil",
-];
+] as const;
 
-/** The colours in src/index.css, as a canvas wants them. */
+export type Look = Record<(typeof NAMES)[number], string>;
+
+/** The colours on the page right now, as a canvas wants them. */
 export function readLook(): Look {
   const styles = getComputedStyle(document.documentElement);
   return Object.fromEntries(
     NAMES.map((name) => [name, `rgb(${styles.getPropertyValue(`--${name}`).trim().split(/\s+/).join(", ")})`]),
-  ) as unknown as Look;
+  ) as Look;
 }
 
-const darkMode = () => window.matchMedia("(prefers-color-scheme: dark)");
-
-export function isDarkMode(): boolean {
-  return darkMode().matches;
-}
-
-/** Runs when the visitor's device switches between light and dark. */
+/** Runs when the day's colours change. */
 export function whenLookChanges(run: () => void): () => void {
-  const dark = darkMode();
-  dark.addEventListener("change", run);
-  return () => dark.removeEventListener("change", run);
+  const watcher = new MutationObserver(run);
+  watcher.observe(document.documentElement, { attributeFilter: ["data-scene"] });
+  return () => watcher.disconnect();
 }
 
 export interface Point {

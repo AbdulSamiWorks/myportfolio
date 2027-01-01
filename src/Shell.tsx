@@ -18,10 +18,11 @@ export function Shell() {
       <ScrollKeeper />
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-page"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
       >
         Skip to the content
       </a>
+      <div aria-hidden className="sky" />
       <Header />
       <main id="main" className="min-h-[80vh]">
         <Suspense fallback={<div className="min-h-screen" />}>

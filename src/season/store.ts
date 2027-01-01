@@ -35,11 +35,39 @@ let season: Season = {
   sky: null,
 };
 
+/**
+ * The day's colours hang on this one attribute (see colours.css). They stay when
+ * the effects are off: they are how the site looks today, not something moving.
+ * On Android the browser's own bar takes the colour of the sky too.
+ */
+function dress(): void {
+  const root = document.documentElement;
+  root.dataset.scene = (season.trying ?? season.live).id;
+  const sky = getComputedStyle(root).getPropertyValue("--sky").trim().split(/\s+/).join(", ");
+  document.head.querySelector('meta[name="theme-color"]')?.setAttribute("content", `rgb(${sky})`);
+}
+
+// Before anything is drawn, so nobody sees yesterday's colours first.
+dress();
+
 const listeners = new Set<() => void>();
 
 function update(change: Partial<Season>): void {
+  const before = season.trying ?? season.live;
   season = { ...season, ...change };
-  for (const listener of listeners) listener();
+  const apply = () => {
+    dress();
+    for (const listener of listeners) listener();
+  };
+  if ((season.trying ?? season.live) === before) apply();
+  else fade(apply);
+}
+
+/** One set of colours melts into the next, where the browser can do that. */
+function fade(change: () => void): void {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still || document.hidden || !("startViewTransition" in document)) change();
+  else document.startViewTransition(change);
 }
 
 function subscribe(listener: () => void): () => void {

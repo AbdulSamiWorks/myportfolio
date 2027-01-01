@@ -1,4 +1,4 @@
-/** Every colour is a variable in src/index.css, so light and dark share one set of names. */
+/** Every colour is a variable. The day decides most of them: see src/season/colours.css. */
 const color = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
@@ -19,7 +19,9 @@ export default {
         line: color("line"),
         accent: color("accent"),
         tint: color("tint"),
-        sand: color("sand"),
+        two: color("two"),
+        three: color("three"),
+        good: color("good"),
         warn: color("warn"),
       },
       borderColor: { DEFAULT: color("line") },

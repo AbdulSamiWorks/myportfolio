@@ -247,7 +247,7 @@ export class TrafficPainter {
     c.globalAlpha = 1;
   }
 
-  /** Ink is a question on its way in. Green is the answer. Red is an error. */
+  /** Dark is a question on its way in. Green is the answer. Red is an error. */
   private drawTravellers(c: CanvasRenderingContext2D): void {
     for (const request of this.simulation.requests) {
       const road = this.roadOf(request);
@@ -370,7 +370,7 @@ export class TrafficPainter {
     const restarted = 1 - (server.backAt - this.simulation.clock) / RESTART;
     this.drawPlaces(c, room, 4, 2, (place) => {
       if (!server.up) return place < restarted * SERVER_SLOTS ? this.look.soft : null;
-      return place < busy ? this.look.ink : null;
+      return place < busy ? this.look.accent : null;
     });
   }
 
@@ -386,7 +386,7 @@ export class TrafficPainter {
     this.drawPlaces(c, room, CACHE_SIZE / 2, 2, (place) => {
       const cell = cells[place];
       if (!cell) return null;
-      return clock - cell.usedAt < 35 ? this.look.ink : this.look.accent;
+      return clock - cell.usedAt < 35 ? this.look.accent : this.look.mid;
     });
   }
 
@@ -399,7 +399,7 @@ export class TrafficPainter {
       inLine > 0 ? `Database, ${inLine} in line` : "Database",
       inLine >= DATABASE_SLOTS ? "full" : "on",
     );
-    this.drawPlaces(c, room, DATABASE_SLOTS, 1, (place) => (place < working ? this.look.ink : null));
+    this.drawPlaces(c, room, DATABASE_SLOTS, 1, (place) => (place < working ? this.look.accent : null));
   }
 
   /** Rows of small squares, one for each place that can be taken. */
@@ -446,19 +446,17 @@ export class TrafficPainter {
     shown.forEach(({ wait, lost }, index) => {
       const tall = lost ? chart.height : Math.min(1, wait / CHART_TOP) * chart.height;
       if (tall < 1) return;
-      c.fillStyle = lost || wait > TOO_SLOW ? this.look.warn : this.look.accent;
-      c.globalAlpha = lost ? 0.9 : 0.6;
+      c.fillStyle = lost || wait > TOO_SLOW ? this.look.warn : this.look.mid;
       c.fillRect(left + index * step, bottom - tall, step - 1.5, tall);
     });
-    c.globalAlpha = 1;
     c.fillStyle = this.look.line;
     c.fillRect(chart.x, bottom, chart.width, 1);
   }
 }
 
-const COLORS: Partial<Record<Stage, "accent" | "warn">> = {
-  returning: "accent",
-  answering: "accent",
+const COLORS: Partial<Record<Stage, "good" | "warn">> = {
+  returning: "good",
+  answering: "good",
   bounced: "warn",
   lost: "warn",
 };

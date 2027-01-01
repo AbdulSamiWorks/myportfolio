@@ -1,4 +1,5 @@
 @import "@fontsource-variable/schibsted-grotesk/wght.css";
+@import "./season/colours.css";
 
 @tailwind base;
 @tailwind components;
@@ -12,50 +13,32 @@
   unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF;
 }
 
-/* ---- Colours. Neutrals do almost everything. Green is for links and for what
-   is happening right now. Sand only appears in the small drawings.
+/* ---- Colours that never change. The day's own colours are in
+   src/season/colours.css. The site is light for everyone: a phone in dark mode
+   used to turn it black, and the colours are half the point.
 
-   "night" goes on <html> when the visitor's device is in dark mode (index.html
-   does that), and on the Islamabad picture when it is night there. ---- */
+   "night" goes on the Islamabad picture when it is night there. ---- */
 :root {
-  color-scheme: light;
-  --page: 250 250 247;
+  color-scheme: only light;
   --surface: 255 255 255;
-  --ink: 27 30 28;
-  --soft: 94 100 96;
-  --line: 226 228 222;
-  --accent: 32 97 77;
-  --tint: 236 241 237;
-  --sand: 226 203 160;
-  --warn: 176 78 54;
   --snow: 255 255 255;
-  --snow-edge: 205 212 211;
-  --flake: 188 199 200;
-  /* The eye in the research demo: skin, white, iris, pupil. */
-  --eye-skin: 236 241 237;
-  --eye-white: 253 253 251;
-  --eye-iris: 32 97 77;
-  --eye-pupil: 27 30 28;
+  /* Good news and bad news in the demos. */
+  --good: 46 133 98;
+  --warn: 194 74 48;
+  /* The eye in the research demo. Its iris has the colour of the day. */
+  --eye-skin: var(--tint);
+  --eye-white: 255 255 255;
+  --eye-pupil: var(--ink);
 }
 
 .night {
-  color-scheme: dark;
-  --page: 24 26 25;
-  --surface: 32 35 33;
-  --ink: 236 238 234;
-  --soft: 166 173 168;
-  --line: 54 59 56;
-  --accent: 138 201 173;
-  --tint: 38 46 42;
-  --sand: 196 172 128;
-  --warn: 230 152 126;
-  --snow: 226 231 230;
-  --snow-edge: 226 231 230;
-  --flake: 226 231 230;
-  --eye-skin: 44 53 48;
-  --eye-white: 226 231 226;
-  --eye-iris: 84 150 122;
-  --eye-pupil: 18 21 20;
+  --page: 33 42 82;
+  --surface: 47 58 106;
+  --ink: 240 242 252;
+  --soft: 196 203 230;
+  --line: 86 98 150;
+  --accent: var(--accent-night);
+  --tint: 61 73 125;
 }
 
 @layer base {
@@ -110,6 +93,13 @@
 }
 
 @layer components {
+  /* The top of every page is the sky of the day, and it fades into the page. */
+  .sky {
+    @apply pointer-events-none absolute inset-x-0 top-0 h-[64rem];
+    z-index: -20;
+    background: linear-gradient(rgb(var(--sky)), rgb(var(--glow)) 58%, rgb(var(--page)));
+  }
+
   .wrap {
     @apply mx-auto w-full max-w-page px-5 sm:px-8;
   }
@@ -142,7 +132,10 @@
       color 160ms;
   }
   .btn-main {
-    @apply btn border-ink bg-ink text-page hover:border-accent hover:bg-accent;
+    @apply btn border-accent bg-accent text-white hover:border-ink hover:bg-ink;
+  }
+  .night .btn-main {
+    @apply text-page hover:text-page;
   }
   .btn-plain {
     @apply btn border-line bg-surface text-ink hover:border-ink/40;
