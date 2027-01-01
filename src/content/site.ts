@@ -4,7 +4,7 @@
  */
 export const SITE = {
   name: "Abdul Sami",
-  role: "AI Engineer",
+  role: "Software and AI Engineer",
   employer: "Uforia Infotech",
   city: "Islamabad",
   country: "Pakistan",
@@ -14,7 +14,7 @@ export const SITE = {
   resume: "/Abdul-Sami-Resume.pdf",
   portrait: "/images/abdul-sami.webp",
   description:
-    "AI engineer in Islamabad. Built a legal assistant with 130+ users, published two first-author papers on federated learning, and shipped 80+ features in three live products.",
+    "Software and AI engineer in Islamabad. Shipped 80+ features in three live products, built a legal assistant with 130+ users, and published two first-author papers.",
 } as const;
 
 export const SOCIALS = {

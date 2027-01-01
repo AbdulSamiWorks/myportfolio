@@ -77,6 +77,34 @@ export const PROJECTS: Project[] = [
     color: "coral",
   },
   {
+    id: "exam-room",
+    name: "Exam Room",
+    summary:
+      "Class tests on a student's own phone, made for weak internet and for students who might peek at another app.",
+    decisions: [
+      {
+        problem: "Phones drop offline in the middle of an exam.",
+        decision:
+          "Every answer is saved on the phone first, then sent again and again until the server confirms it. Closing the app loses nothing.",
+      },
+      {
+        problem: "A timer in the browser can be cheated.",
+        decision:
+          "The clock runs on the server and never stops. Leaving the page is recorded, and after the allowed exits the test locks until the teacher opens it.",
+      },
+    ],
+    steps: [
+      "The teacher pastes the paper as plain text. The app turns it into questions and points out mistakes.",
+      "Students log in with a roll number and a PIN. The server starts the clock.",
+      "Answers are kept on the phone and sent until the server confirms them.",
+      "Multiple choice marks itself. Written answers wait for the teacher, who then releases the results.",
+    ],
+    proof: ["79 API endpoints", "450+ tests", "Strict TypeScript throughout"],
+    stack: ["TypeScript", "React", "Express", "SQLite / Turso", "Zod"],
+    links: [{ label: "Read the code", href: "https://github.com/AbdulSamiWorks/Exam-Room" }],
+    color: "sun",
+  },
+  {
     id: "eye-disease",
     name: "Eye disease, found without sharing a scan",
     summary:
@@ -105,34 +133,6 @@ export const PROJECTS: Project[] = [
       { label: "Read the paper", href: "https://doi.org/10.7717/peerj-cs.3942" },
     ],
     color: "sky",
-  },
-  {
-    id: "exam-room",
-    name: "Exam Room",
-    summary:
-      "Class tests on a student's own phone, made for weak internet and for students who might peek at another app.",
-    decisions: [
-      {
-        problem: "Phones drop offline in the middle of an exam.",
-        decision:
-          "Every answer is saved on the phone first, then sent again and again until the server confirms it. Closing the app loses nothing.",
-      },
-      {
-        problem: "A timer in the browser can be cheated.",
-        decision:
-          "The clock runs on the server and never stops. Leaving the page is recorded, and after the allowed exits the test locks until the teacher opens it.",
-      },
-    ],
-    steps: [
-      "The teacher pastes the paper as plain text. The app turns it into questions and points out mistakes.",
-      "Students log in with a roll number and a PIN. The server starts the clock.",
-      "Answers are kept on the phone and sent until the server confirms them.",
-      "Multiple choice marks itself. Written answers wait for the teacher, who then releases the results.",
-    ],
-    proof: ["79 API endpoints", "450+ tests", "Strict TypeScript throughout"],
-    stack: ["TypeScript", "React", "Express", "SQLite / Turso", "Zod"],
-    links: [{ label: "Read the code", href: "https://github.com/AbdulSamiWorks/Exam-Room" }],
-    color: "sun",
   },
 ];
 

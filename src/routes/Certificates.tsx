@@ -20,9 +20,9 @@ export default function Certificates() {
   return (
     <>
       <PageHead page={PAGES.certificates} />
-      <div className="wrap pb-20 pt-36 sm:pb-24 sm:pt-44">
-        <h1 className="title-xl max-w-5xl">{CERTIFICATES.length} certificates, all checkable</h1>
-        <p className="mt-6 max-w-2xl text-lg">
+      <div className="wrap pb-20 pt-32 sm:pb-28 sm:pt-40">
+        <h1 className="title-xl max-w-4xl">{CERTIFICATES.length} certificates, all checkable</h1>
+        <p className="mt-5 max-w-2xl text-lg text-soft">
           These are the certificates as Coursera issued them. Press any one to see it larger and
           open Coursera's own proof.
         </p>
@@ -32,7 +32,7 @@ export default function Certificates() {
           {PROGRAMS.map((certificate, index) => (
             <div key={certificate.code} className="flex flex-col">
               <CertificateCard certificate={certificate} onOpen={() => setOpen(index)} eager={index < 2} />
-              <p className="mt-3">
+              <p className="mt-3 text-soft">
                 <strong>{certificate.program!.kind}.</strong> {certificate.program!.about}
               </p>
             </div>

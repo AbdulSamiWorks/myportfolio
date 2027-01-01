@@ -15,14 +15,14 @@ export default function NotFound() {
       <PageHead page={PAGE} />
       <div className="wrap pb-24 pt-40 sm:pt-48">
         <h1 className="title-xl max-w-3xl">There's nothing at this address</h1>
-        <p className="mt-6 max-w-lg text-lg">
+        <p className="mt-5 max-w-lg text-lg text-soft">
           The page may have moved when I rebuilt the site. My work and contact details are one click
           away.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/" className="btn-sun">
+          <Link to="/" className="btn-main">
             Go to the home page
-            <ArrowRight size={18} strokeWidth={2.75} />
+            <ArrowRight size={17} />
           </Link>
           <Link to="/projects" className="btn-plain">
             See my work

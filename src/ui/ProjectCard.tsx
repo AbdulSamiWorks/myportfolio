@@ -1,18 +1,10 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import type { Project } from "../content/work.ts";
-import { Ledge } from "../season/SeasonLayer.tsx";
 import { ExamPhones } from "../visuals/ExamPhones.tsx";
 import { EyeCase } from "../visuals/EyeCase.tsx";
 import { LawDesk } from "../visuals/LawDesk.tsx";
 import { LayerLab } from "../visuals/LayerLab.tsx";
-
-export const CARD_COLORS: Record<Project["color"], string> = {
-  leaf: "#B9F2C6",
-  coral: "#FFA48E",
-  sky: "#BFDDFF",
-  sun: "#FACC15",
-};
 
 const VISUALS: Record<Project["id"], () => JSX.Element> = {
   "pak-law-ai": LawDesk,
@@ -28,70 +20,64 @@ export function ProjectCard({ project, full = false }: { project: Project; full?
   return (
     <article
       id={project.id}
-      className="relative grid gap-6 border-4 border-ink p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-9 lg:p-8"
-      style={{ background: CARD_COLORS[project.color] }}
+      className="grid gap-x-14 gap-y-8 border-t border-line pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:gap-x-20"
     >
-      <Ledge />
-      <div className="flex flex-col">
-        <Title className={full ? "title-lg" : "title-lg !text-[clamp(1.7rem,1.1rem+2.1vw,2.6rem)]"}>
-          {project.name}
-        </Title>
-        <p className="mt-3.5 text-[1.14rem] font-medium leading-snug">{project.summary}</p>
+      <div>
+        <Title className="title-lg">{project.name}</Title>
+        <p className="mt-3 text-[1.14rem] leading-relaxed">{project.summary}</p>
 
-        <dl className="mt-5 space-y-4">
-          {project.decisions.map(({ problem, decision }) => (
-            <div key={problem}>
-              <dt className="font-bold leading-snug">{problem}</dt>
-              <dd className="mt-1 leading-relaxed">{decision}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <ul className="mt-5 flex flex-wrap gap-2">
+        <ul className="mt-5 flex flex-wrap gap-x-2 gap-y-2">
           {project.proof.map((fact) => (
-            <li key={fact} className="border-[3px] border-ink bg-white px-2.5 py-1 font-bold leading-tight">
+            <li key={fact} className="rounded-lg bg-tint px-2.5 py-1 text-[0.95rem] font-medium leading-snug text-accent">
               {fact}
             </li>
           ))}
         </ul>
 
+        <dl className="mt-7 space-y-5">
+          {project.decisions.map(({ problem, decision }) => (
+            <div key={problem}>
+              <dt className="font-semibold leading-snug">{problem}</dt>
+              <dd className="mt-1.5 leading-relaxed text-soft">{decision}</dd>
+            </div>
+          ))}
+        </dl>
+
         {full && (
           <>
-            <h3 className="mt-6 font-bold">How it works</h3>
-            <ol className="mt-1.5 list-outside list-decimal space-y-1.5 pl-6 marker:font-bold">
+            <h3 className="mt-8 font-semibold">How it works</h3>
+            <ol className="mt-2 list-outside list-decimal space-y-2 pl-5 text-soft marker:text-soft">
               {project.steps.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step} className="pl-1">
+                  {step}
+                </li>
               ))}
             </ol>
-            <p className="mt-5">
-              <span className="font-bold">Made with</span> {project.stack.join(", ")}.
+            <p className="mt-6 text-soft">
+              <span className="font-semibold text-ink">Made with</span> {project.stack.join(", ")}.
             </p>
           </>
         )}
 
-        <div className="mt-auto flex flex-wrap gap-3 pt-6">
+        <div className="mt-7 flex flex-wrap gap-2.5 empty:hidden">
           {project.links.map(({ label, href }) => (
-            <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="btn-ink">
+            <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="btn-main">
               {label}
-              <ExternalLink size={18} strokeWidth={2.5} />
+              <ExternalLink size={17} />
             </a>
           ))}
           {!full && (
             <Link to={`/projects#${project.id}`} className="btn-plain">
               How it works
-              <ArrowRight size={18} strokeWidth={2.75} />
+              <ArrowRight size={17} />
             </Link>
           )}
         </div>
       </div>
-      {full ? (
-        // The text is long here, so the picture keeps its own height and comes along.
-        <div className="self-start lg:sticky lg:top-28">
-          <Visual />
-        </div>
-      ) : (
+      {/* The text can be long, so the picture keeps its own height and comes along. */}
+      <div className="self-start lg:sticky lg:top-28">
         <Visual />
-      )}
+      </div>
     </article>
   );
 }

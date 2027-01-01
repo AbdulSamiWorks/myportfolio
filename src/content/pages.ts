@@ -4,7 +4,14 @@ export interface PageInfo {
   path: string;
   title: string;
   description: string;
+  /** The picture in link previews, 1200 by 630. Pages without one use the home page's. */
+  picture?: { src: string; alt: string };
 }
+
+export const MAIN_PICTURE = {
+  src: "/og.png",
+  alt: `${SITE.name}, ${SITE.role}. I build AI that reads law and draws designs, and software that stays up.`,
+};
 
 /** Title and description of every page, for the browser tab and link previews. */
 export const PAGES = {
@@ -17,13 +24,17 @@ export const PAGES = {
     path: "/projects",
     title: `Work by ${SITE.name}`,
     description:
-      "A legal assistant that cites the section, an AI that turns one line into an editable design, privacy-safe eye disease detection, and an exam app for phones with weak internet.",
+      "A legal assistant that cites the section, an AI that turns one line into an editable design, an exam app for phones with weak internet, and privacy-safe eye disease detection.",
   },
   research: {
     path: "/research",
-    title: `Research by ${SITE.name}`,
+    title: `${SITE.name}, AI researcher`,
     description:
-      "Two first-author papers on federated learning, in IEEE Access and PeerJ Computer Science, with a live demo that trains in your browser.",
+      "How can AI learn from data it never sees? Two first-author papers on federated learning, in PeerJ Computer Science and IEEE Access, and a model that trains while you watch.",
+    picture: {
+      src: "/og-research.png",
+      alt: `${SITE.name}, AI researcher. I study how AI can learn from data it never sees.`,
+    },
   },
   certificates: {
     path: "/certificationsAndCourses",
@@ -40,7 +51,7 @@ export const PAGES = {
   contact: {
     path: "/contact",
     title: `Contact ${SITE.name}`,
-    description: `Email ${SITE.name} about an AI role, a project or research.`,
+    description: `Email ${SITE.name} about a role, a project or research.`,
   },
   links: {
     path: "/linktree",

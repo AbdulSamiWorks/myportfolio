@@ -64,9 +64,11 @@ export function ContactForm() {
     <form
       onSubmit={send}
       noValidate
-      className="relative border-4 border-ink bg-white p-5 text-ink shadow-block sm:p-7"
+      className="panel relative p-5 text-ink sm:p-7"
     >
-      <Ledge />
+      <div className="pointer-events-none absolute inset-x-3 top-0 h-0">
+        <Ledge border={0} />
+      </div>
       {(["name", "email", "message"] as const).map((field) => (
         <FormField
           key={field}
@@ -81,15 +83,15 @@ export function ContactForm() {
         />
       ))}
 
-      <button type="submit" disabled={status === "sending"} className="btn-ink w-full disabled:opacity-60">
-        <Send size={19} strokeWidth={2.5} />
+      <button type="submit" disabled={status === "sending"} className="btn-main w-full disabled:opacity-60">
+        <Send size={18} />
         {SENDS_BY_ITSELF
           ? status === "sending"
             ? "Sending"
             : "Send the message"
           : "Write it in my email app"}
       </button>
-      <p role="status" className="mt-3 text-[0.97rem] leading-snug empty:hidden">
+      <p role="status" className="mt-3 text-[0.97rem] leading-snug text-soft empty:hidden">
         {MESSAGES[status]}
       </p>
     </form>
@@ -127,11 +129,11 @@ function FormField({
     "aria-invalid": error ? true : undefined,
     "aria-describedby": error ? `${field}-error` : undefined,
     className:
-      "mt-1.5 block w-full border-4 border-ink bg-white px-3.5 py-2.5 text-[1.05rem] aria-[invalid]:bg-[#FFE9E3]",
+      "mt-1.5 block w-full rounded-xl border border-ink/25 bg-surface px-3.5 py-2.5 text-[1.05rem] transition-colors hover:border-ink/50 aria-[invalid]:border-warn",
   };
   return (
     <div className="mb-5">
-      <label htmlFor={field} className="font-bold">
+      <label htmlFor={field} className="font-medium">
         {LABELS[field]}
       </label>
       {field === "message" ? (
@@ -145,7 +147,7 @@ function FormField({
         />
       )}
       {error && (
-        <p id={`${field}-error`} className="mt-1.5 font-medium leading-snug text-[#B42318]">
+        <p id={`${field}-error`} className="mt-1.5 leading-snug text-warn">
           {error}
         </p>
       )}

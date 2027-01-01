@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { FaGithub, FaLinkedin, FaMedium, FaXTwitter } from "react-icons/fa6";
 import { SiPeerlist } from "react-icons/si";
 import { SITE, SOCIALS } from "../content/site.ts";
+import { useSide } from "./side.ts";
 
 const PAGES = [
   { to: "/projects", label: "Work" },
@@ -21,25 +22,26 @@ const ACCOUNTS = [
 ];
 
 export function Footer() {
+  const { role } = useSide();
   return (
-    <footer className="on-ink border-t-4 border-ink bg-ink text-cream">
-      <div className="wrap flex flex-col gap-7 pb-16 pt-9 md:flex-row md:items-start md:justify-between">
+    <footer className="border-t border-line bg-surface">
+      <div className="wrap flex flex-col gap-7 pb-14 pt-10 md:flex-row md:items-start md:justify-between">
         <div>
-          <p className="font-display text-xl">{SITE.name}</p>
-          <p className="mt-1 text-cream/80">
-            {SITE.role}, {SITE.city}
+          <p className="font-semibold">{SITE.name}</p>
+          <p className="text-soft">
+            {role}, {SITE.city}
           </p>
         </div>
-        <ul className="flex max-w-md flex-wrap gap-x-5 gap-y-2 font-bold">
+        <ul className="flex max-w-md flex-wrap gap-x-6 gap-y-2">
           {PAGES.map(({ to, label }) => (
             <li key={to}>
-              <Link to={to} className="link">
+              <Link to={to} className="font-medium text-soft transition-colors hover:text-accent">
                 {label}
               </Link>
             </li>
           ))}
         </ul>
-        <ul className="flex gap-2">
+        <ul className="-ml-3 flex md:-mr-3 md:ml-0">
           {ACCOUNTS.map(({ href, label, Icon }) => (
             <li key={label}>
               <a
@@ -48,7 +50,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 aria-label={label}
                 title={label}
-                className="flex h-11 w-11 items-center justify-center border-[3px] border-cream text-xl transition-colors hover:bg-cream hover:text-ink"
+                className="flex h-11 w-11 items-center justify-center text-[1.2rem] text-soft transition-colors hover:text-accent"
               >
                 <Icon />
               </a>

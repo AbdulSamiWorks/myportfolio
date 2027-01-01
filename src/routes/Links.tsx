@@ -8,56 +8,58 @@ import { SITE, SOCIALS } from "../content/site.ts";
 import { Ledge } from "../season/SeasonLayer.tsx";
 import { PageHead } from "../ui/PageHead.tsx";
 
-const LINKS: { label: string; note: string; href: string; icon: ReactNode; color: string }[] = [
-  { label: "Portfolio", note: "My work, with demos to try", href: "/", icon: <Globe />, color: "#FACC15" },
-  { label: "Résumé", note: "One page, PDF", href: SITE.resume, icon: <FileText />, color: "#FFA48E" },
-  { label: "Papers", note: "Two, first author", href: "/research", icon: <ScrollText />, color: "#BFDDFF" },
-  { label: "GitHub", note: "Code", href: SOCIALS.github, icon: <FaGithub />, color: "#FFFFFF" },
-  { label: "LinkedIn", note: "Connect with me", href: SOCIALS.linkedin, icon: <FaLinkedin />, color: "#BFDDFF" },
-  { label: "Medium", note: "Articles about AI agents", href: SOCIALS.medium, icon: <FaMedium />, color: "#B9F2C6" },
-  { label: "X", note: "Short updates", href: SOCIALS.twitter, icon: <FaXTwitter />, color: "#FFFFFF" },
-  { label: "Peerlist", note: "Developer profile", href: SOCIALS.peerlist, icon: <SiPeerlist />, color: "#B9F2C6" },
-  { label: "Email", note: SITE.email, href: `mailto:${SITE.email}`, icon: <Mail />, color: "#FACC15" },
+const LINKS: { label: string; note: string; href: string; icon: ReactNode }[] = [
+  { label: "Software side", note: "Live products, projects, and an app to break", href: "/", icon: <Globe /> },
+  { label: "Research side", note: "Two papers, and a model that trains as you watch", href: "/research", icon: <ScrollText /> },
+  { label: "Résumé", note: "One page, PDF", href: SITE.resume, icon: <FileText /> },
+  { label: "GitHub", note: "Code", href: SOCIALS.github, icon: <FaGithub /> },
+  { label: "LinkedIn", note: "Connect with me", href: SOCIALS.linkedin, icon: <FaLinkedin /> },
+  { label: "Medium", note: "Articles about AI agents", href: SOCIALS.medium, icon: <FaMedium /> },
+  { label: "X", note: "Short updates", href: SOCIALS.twitter, icon: <FaXTwitter /> },
+  { label: "Peerlist", note: "Developer profile", href: SOCIALS.peerlist, icon: <SiPeerlist /> },
+  { label: "Email", note: SITE.email, href: `mailto:${SITE.email}`, icon: <Mail /> },
 ];
 
 export default function Links() {
   return (
     <>
       <PageHead page={PAGES.links} />
-      <div className="mx-auto w-full max-w-xl px-4 pb-24 pt-36 sm:pt-40">
+      <div className="mx-auto w-full max-w-xl px-4 pb-24 pt-28 sm:pt-32">
         <div className="flex items-center gap-4">
           <img
             src={SITE.portrait}
             alt={SITE.name}
             width={460}
             height={460}
-            className="h-24 w-24 border-4 border-ink object-cover object-[50%_12%]"
+            className="h-20 w-20 rounded-2xl object-cover object-[50%_12%]"
           />
           <div>
-            <h1 className="title-md !text-[1.9rem]">{SITE.name}</h1>
-            <p className="mt-1">
+            <h1 className="title-lg">{SITE.name}</h1>
+            <p className="mt-0.5 text-soft">
               {SITE.role}, {SITE.city}
             </p>
           </div>
         </div>
-        <ul className="mt-9 space-y-4">
-          {LINKS.map(({ label, note, href, icon, color }) => {
+        <ul className="mt-9 space-y-2.5">
+          {LINKS.map(({ label, note, href, icon }) => {
             const inside = (
               <>
-                <span className="text-[1.5rem] [&_svg]:h-6 [&_svg]:w-6">{icon}</span>
+                <span className="text-accent [&_svg]:h-5 [&_svg]:w-5">{icon}</span>
                 <span>
-                  <span className="block text-[1.15rem] font-bold leading-tight">{label}</span>
-                  <span className="block leading-snug">{note}</span>
+                  <span className="block font-medium leading-tight">{label}</span>
+                  <span className="mt-0.5 block text-[0.97rem] leading-snug text-soft">{note}</span>
                 </span>
               </>
             );
             const look =
-              "relative flex items-center gap-4 border-4 border-ink px-4 py-3.5 transition-[transform,box-shadow] duration-200 hover:-translate-x-[3px] hover:-translate-y-[3px] hover:shadow-block";
+              "panel relative flex items-center gap-4 px-5 py-3.5 transition-colors hover:border-ink/40";
             return (
               <li key={label}>
                 {href.startsWith("/") && !href.endsWith(".pdf") ? (
-                  <Link to={href} className={look} style={{ background: color }}>
-                    <Ledge />
+                  <Link to={href} className={look}>
+                    <div className="pointer-events-none absolute inset-x-3 top-0 h-0">
+                      <Ledge border={0} />
+                    </div>
                     {inside}
                   </Link>
                 ) : (
@@ -66,9 +68,11 @@ export default function Links() {
                     target={href.startsWith("mailto:") ? undefined : "_blank"}
                     rel="noopener noreferrer"
                     className={look}
-                    style={{ background: color }}
+                   
                   >
-                    <Ledge />
+                    <div className="pointer-events-none absolute inset-x-3 top-0 h-0">
+                      <Ledge border={0} />
+                    </div>
                     {inside}
                   </a>
                 )}

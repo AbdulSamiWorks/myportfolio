@@ -143,6 +143,11 @@ export const CERTIFICATES: Certificate[] = [
 
 export const PROGRAMS = CERTIFICATES.filter((certificate) => certificate.program);
 
+/** Shown on the research side: how to do research, plus the statistics behind it. */
+export const RESEARCH_TRAINING = CERTIFICATES.filter(
+  ({ topic, title }) => topic === "research" || title === "Statistical Inference",
+);
+
 export function certificateImage(certificate: Certificate, size: "small" | "full"): string {
   return size === "small"
     ? `/certificates/small/${certificate.code}.webp`

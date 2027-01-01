@@ -22,7 +22,7 @@ export function CertificateCard({
     <button
       type="button"
       onClick={onOpen}
-      className="group flex h-full w-full flex-col border-4 border-ink bg-white text-left transition-[transform,box-shadow] duration-200 hover:-translate-x-[3px] hover:-translate-y-[3px] hover:shadow-block"
+      className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-surface text-left transition-colors hover:border-ink/40"
     >
       <img
         src={certificateImage(certificate, program ? "full" : "small")}
@@ -31,11 +31,11 @@ export function CertificateCard({
         height={628}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        className="block aspect-[812/628] w-full border-b-4 border-ink object-cover"
+        className="block aspect-[812/628] w-full border-b border-line bg-white object-cover"
       />
-      <span className="flex flex-1 flex-col px-3 py-2.5">
-        <span className={`font-bold leading-snug ${program ? "text-[1.1rem]" : "text-[0.97rem]"}`}>{title}</span>
-        <span className="mt-auto pt-1 text-[0.9rem] leading-snug text-ink/75">
+      <span className="flex flex-1 flex-col px-3.5 py-3">
+        <span className={`font-medium leading-snug ${program ? "text-[1.05rem]" : "text-[0.97rem]"}`}>{title}</span>
+        <span className="mt-auto pt-1 text-[0.9rem] leading-snug text-soft">
           {issuer}, {monthAndYear(date)}
         </span>
       </span>
@@ -80,7 +80,7 @@ export function CertificateViewer({
         if (event.key === "ArrowRight") step(1);
       }}
       aria-label={certificate?.title}
-      className="viewer m-auto w-[min(54rem,calc(100vw-1.5rem))] max-w-none border-4 border-ink bg-white p-0 text-ink"
+      className="viewer m-auto w-[min(54rem,calc(100vw-1.5rem))] max-w-none overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink"
     >
       {certificate && (
         <>
@@ -90,33 +90,33 @@ export function CertificateViewer({
             alt={`Certificate: ${certificate.title}, ${certificate.issuer}`}
             width={812}
             height={628}
-            className="block max-h-[68vh] w-full border-b-4 border-ink bg-white object-contain"
+            className="block max-h-[68vh] w-full border-b border-line bg-white object-contain"
           />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-3 sm:p-4">
             <div className="min-w-[13rem] flex-1">
-              <p className="font-bold leading-snug">{certificate.title}</p>
-              <p className="text-[0.95rem]">
+              <p className="font-semibold leading-snug">{certificate.title}</p>
+              <p className="text-[0.95rem] text-soft">
                 {certificate.issuer}, {monthAndYear(certificate.date)}
               </p>
             </div>
             <div className="flex w-full flex-wrap gap-2 sm:w-auto">
               <button type="button" className="chip" aria-label="Previous certificate" onClick={() => step(-1)}>
-                <ChevronLeft size={20} strokeWidth={3} />
+                <ChevronLeft size={18} />
               </button>
               <button type="button" className="chip" aria-label="Next certificate" onClick={() => step(1)}>
-                <ChevronRight size={20} strokeWidth={3} />
+                <ChevronRight size={18} />
               </button>
               <a
                 href={verifyUrl(certificate)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="chip order-last w-full justify-center bg-sun sm:order-none sm:w-auto"
+                className="chip order-last w-full justify-center !border-ink !bg-ink text-page sm:order-none sm:w-auto"
               >
                 Check it on Coursera
-                <ExternalLink size={17} strokeWidth={2.5} />
+                <ExternalLink size={16} />
               </a>
               <button type="button" className="chip ml-auto sm:ml-0" aria-label="Close" onClick={onClose}>
-                <X size={20} strokeWidth={3} />
+                <X size={18} />
               </button>
             </div>
           </div>

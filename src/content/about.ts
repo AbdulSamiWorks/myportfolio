@@ -1,4 +1,6 @@
 export interface Job {
+  /** Also shown on the research side. */
+  research?: boolean;
   title: string;
   place: string;
   where: string;
@@ -34,6 +36,7 @@ export const JOBS: Job[] = [
     ],
   },
   {
+    research: true,
     title: "Educational Researcher, AI",
     place: "Iqra University",
     where: "Islamabad",
@@ -81,6 +84,17 @@ export const EDUCATION = {
   school: "Iqra University, Islamabad",
   years: "2021 to 2025",
   points: ["CGPA 3.86 out of 4.00", "3rd in the class", "Scholarship in all 8 semesters"],
+  finalProject:
+    "Final-year project: finding eye disease with decentralised federated learning on a public dataset.",
+  courses: [
+    "Deep Learning",
+    "Artificial Neural Networks",
+    "Artificial Intelligence",
+    "Data Science",
+    "Probability and Statistics",
+    "Linear Algebra",
+    "Parallel and Distributed Computing",
+  ],
 };
 
 export const EVENTS = [
