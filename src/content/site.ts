@@ -16,7 +16,7 @@ export const SITE = {
   /** The same photo for places where it is shown small. */
   portraitSmall: "/images/abdul-sami-small.webp",
   description:
-    "Software and AI engineer in Islamabad. Shipped 80+ features in three live products, built a legal assistant with 130+ users, and published two first-author papers.",
+    "I build AI systems, end to end: the models, the backends and the screens people use. 80+ features in three live products, an AI assistant with 130+ users, and two first-author papers.",
 } as const;
 
 export const SOCIALS = {

@@ -35,8 +35,8 @@ export const JOBS: Job[] = [
     to: "Sep 2025",
     short: "**4 apps** on GPT-4 and LangChain. One grew to **130+ users**.",
     points: [
-      "Built **4 apps** on GPT-4 and LangChain: a legal assistant, a document chat, a persona bot and a proposal reviewer.",
-      "Took the legal assistant from an idea to **130+ users**.",
+      "Built **4 apps** on GPT-4 and LangChain: a RAG assistant, a document chat, a persona bot and a proposal reviewer.",
+      "Took the assistant, Pak-Law AI, from an idea to **130+ users**.",
     ],
   },
   {
@@ -99,7 +99,7 @@ export const HABITS: { id: "test" | "offline" | "private"; title: string; text: 
   {
     id: "test",
     title: "I test before I trust",
-    text: "Before I trusted my legal assistant, I gave it 750+ legal questions and compared every answer with six other models.",
+    text: "Before I trusted my AI assistant, I gave it 750+ questions and compared every answer with six other models.",
     to: "/projects#pak-law-ai",
     link: "See Pak-Law AI",
   },

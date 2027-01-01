@@ -6,7 +6,7 @@ My site, hand-built with React, TypeScript and Tailwind. It has two front doors:
 
 | Link | For | Opens with |
 | --- | --- | --- |
-| `/` | Software and AI roles. Use it in a job CV. | Live products, projects, and an app you can try to break |
+| `/` | Software and AI roles. Use it in a job CV. | A live AI system you can question and try to break, and the systems I've built |
 | `/research` | Professors and labs. Use it in a research CV. | Published papers, and a model that trains while you watch |
 
 Whoever comes in through the research door keeps the research CV button on every page. What differs
@@ -20,6 +20,20 @@ example `/?for=AI+Engineer+at+Acme&ask=python.rag.kubernetes`.
 
 ## Worth a look in the code
 
+- **A search that understands questions** (`src/ask/`). The box at the top of the home page answers
+  from about fifty short facts. It compares words (BM25), meaning and example questions, in your
+  browser, with a table of 260 KB that loads when you start to type. 181 casual questions were
+  written for it and 40 of them, picked by chance, were put away until the end: it got 28 right
+  with its first answer and 35 within its first three. Words alone got 20. When it doesn't know, it
+  says so. `src/ask/training/train.py` makes the table again in five seconds.
+- **An AI app from the inside** (`src/live/`). That question then travels through a load balancer,
+  three servers, a cache, a search and a model. Crash a server, send a rush or turn the cache off.
+  Every question is simulated one by one, so the waits on screen are measured.
+- **An exam that survives lost internet** (`src/systems/`). Cut the connection in the middle of a
+  test. It follows the same rules as my real exam platform, and a test breaks the connection 400
+  times to prove that no answer gets lost and none counts twice.
+- **Small worlds, drawn by hand** (`src/world/`). All of these use one small kit for soft 3D blocks on
+  a plain canvas: no library, no images. It takes the colours, the snow and the trees of the day.
 - **A reader for job posts** (`src/match/`). It marks every skill that has proof on this site and
   picks the fewest places that cover them all. It runs in the browser and sends nothing. The tests
   hold the traps from real posts: "medical insurance" isn't medical AI, "react quickly" isn't React,
@@ -27,9 +41,6 @@ example `/?for=AI+Engineer+at+Acme&ask=python.rag.kubernetes`.
 - **Pages that are ready before the code is** (`build/site-files.ts`). The build writes every page
   out as finished HTML, so a slow phone can read it in under a second and search engines see all of
   it. Then React takes over the same page.
-- **An app under load** (`src/traffic/`). Shoppers go through a load balancer, three servers, a
-  cache and a database. Crash a server, send a rush or turn the cache off. Every request is
-  simulated one by one, so the waits on screen are measured.
 - **A neural network that trains in the browser** (`src/federated/`). Five pretend hospitals train
   one shared model and never swap their records, with a server or without one. It is real federated
   averaging on a 564-weight network.
@@ -57,6 +68,7 @@ in the top bar does the same. It can also stop everything that moves.
 | Jobs, how I work, skills, degree, hackathons, articles | `src/content/about.ts` |
 | Certificates | `src/content/certificates.ts`, with pictures in `public/certificates/` |
 | The skills a job post can ask for, and their proof | `src/match/skills.ts` |
+| What the ask box can answer | `src/ask/passages.ts`, then run `src/ask/training/train.py` |
 | Page titles and link previews | `src/content/pages.ts` |
 | The colours of an event or a season | `src/season/colours.css` |
 | Résumé and research CV | the two PDFs in `public/` |
@@ -84,4 +96,6 @@ stores nothing.
 
 [Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk) and
 [Noto Nastaliq Urdu](https://fonts.google.com/noto/specimen/Noto+Nastaliq+Urdu), both under the SIL
-Open Font License. Icons by [Lucide](https://lucide.dev) and [Simple Icons](https://simpleicons.org).
+Open Font License. The ask box gets its sense of meaning from
+[potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) by Minish Lab, under the
+[MIT licence](src/ask/training/LICENSE-potion-base-8M.txt). Icons by [Lucide](https://lucide.dev) and [Simple Icons](https://simpleicons.org).

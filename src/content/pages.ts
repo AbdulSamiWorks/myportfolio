@@ -10,7 +10,7 @@ export interface PageInfo {
 
 export const MAIN_PICTURE = {
   src: "/og.png",
-  alt: `${SITE.name}, ${SITE.role}. I build AI that reads law and draws designs, and software that stays up.`,
+  alt: `${SITE.name}, ${SITE.role}. I build AI systems, end to end.`,
 };
 
 /** What an address that doesn't exist answers. Not in the sitemap. */
@@ -31,7 +31,7 @@ export const PAGES = {
     path: "/projects",
     title: `Work by ${SITE.name}`,
     description:
-      "A legal assistant that cites the section, an AI that turns one line into an editable design, an exam app for phones with weak internet, and privacy-safe eye disease detection.",
+      "Systems by Abdul Sami: an AI assistant that shows its sources, a generative pipeline with editable output, an exam platform that survives lost internet, and federated training on medical images.",
   },
   research: {
     path: "/research",

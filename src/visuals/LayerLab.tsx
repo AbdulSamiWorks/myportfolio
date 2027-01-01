@@ -1,5 +1,6 @@
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Layers2, Layers3 } from "lucide-react";
+import { useSeen } from "../ui/useSeen.ts";
 
 interface Palette {
   name: string;
@@ -27,8 +28,18 @@ export function LayerLab() {
   const grab = useRef<{ id: number; x: number; y: number; scale: number } | null>(null);
   const colors = PALETTES[palette];
 
+  // It comes apart once by itself, because that is the whole idea of it.
+  const [holder, seen] = useSeen<HTMLDivElement>(0.6);
+  const touched = useRef(false);
+  useEffect(() => {
+    if (!seen) return;
+    const timer = window.setTimeout(() => !touched.current && setApart(true), 700);
+    return () => window.clearTimeout(timer);
+  }, [seen]);
+
   const onDown = (event: ReactPointerEvent<SVGGElement>) => {
     if (apart) return;
+    touched.current = true;
     const svg = event.currentTarget.ownerSVGElement!;
     const scale = 300 / svg.getBoundingClientRect().width;
     grab.current = {
@@ -59,7 +70,7 @@ export function LayerLab() {
   });
 
   return (
-    <div className="panel overflow-hidden">
+    <div ref={holder} className="panel overflow-hidden">
       <p className="border-b border-line px-5 py-4 leading-snug">
         <span className="text-soft">Someone types:</span> “poster for a mango festival, warm and fun”
       </p>
@@ -92,7 +103,11 @@ export function LayerLab() {
 
       <div className="border-t border-line p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="chip" onClick={() => setApart((value) => !value)}>
+          <button type="button" className="chip" onClick={() => {
+              touched.current = true;
+              setApart((value) => !value);
+            }}
+          >
             {apart ? <Layers2 size={18} /> : <Layers3 size={18} />}
             {apart ? "Put back" : "Pull apart"}
           </button>
@@ -149,7 +164,7 @@ function Sheet({
         {children}
       </svg>
       {label && (
-        <span className="absolute -bottom-1 left-full ml-3 whitespace-nowrap rounded-md border border-line bg-surface px-2 text-[0.95rem] font-medium">
+        <span className="absolute -bottom-3 right-1 whitespace-nowrap rounded-md border border-line bg-surface px-2 text-[0.95rem] font-medium sm:-bottom-1 sm:left-full sm:right-auto sm:ml-3">
           {label}
         </span>
       )}

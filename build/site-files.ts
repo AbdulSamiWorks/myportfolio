@@ -239,7 +239,8 @@ function sitemap(): string {
 /** A plain-text summary for AI assistants: https://llmstxt.org */
 function llms(): string {
   const projects = PROJECTS.map(
-    (project) => `- **${project.name}**: ${project.summary} (${project.proof.join("; ")})`,
+    (project) =>
+      `- **${project.name}**: ${project.title}. ${project.summary} (${(project.flow ?? project.numbers?.map(({ value, what }) => `${value} ${what}`) ?? []).join("; ")})`,
   ).join("\n");
   const papers = PAPERS.map(
     (paper) =>

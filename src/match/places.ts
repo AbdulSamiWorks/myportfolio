@@ -27,12 +27,12 @@ export const PLACES = {
   },
   "pak-law-ai": {
     title: "Pak-Law AI",
-    fact: "A legal assistant I built alone, with 130+ users",
+    fact: "A RAG assistant I built alone, with 130+ users",
     href: "/projects#pak-law-ai",
   },
   "exam-room": {
     title: "Exam Room",
-    fact: "Class tests on phones, with 450+ automated tests",
+    fact: "A full-stack exam platform with 450+ automated tests",
     href: "/projects#exam-room",
   },
   "eye-disease": {

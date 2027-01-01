@@ -87,9 +87,11 @@ export function SeasonButton() {
         className="flex h-11 items-center gap-1.5 rounded-xl border border-line px-3 font-medium tabular-nums transition-colors hover:border-ink/40"
       >
         <Icon size={18} className="text-accent" />
-        {sky?.near
-          ? `${sky.near.temperature}°`
-          : known && <span className="hidden sm:inline">{on ? shown.name : "Off"}</span>}
+        {sky?.near ? (
+          <span className="hidden min-[420px]:inline">{sky.near.temperature}°</span>
+        ) : (
+          known && <span className="hidden sm:inline">{on ? shown.name : "Off"}</span>
+        )}
       </button>
 
       {open && (

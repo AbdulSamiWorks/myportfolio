@@ -7,39 +7,54 @@ import { SITE, SOCIALS } from "../content/site.ts";
 import { useRequest } from "../match/useRequest.ts";
 import { Vignette } from "../season/Vignette.tsx";
 
-/** The first screen of each front door: who, what, proof, and something to try. */
+/**
+ * The first screen of each front door: who, what, proof, and something to try.
+ * On a wide screen the demo stands on the right. On a phone it comes after the
+ * words, or right under the title when it is the best thing on the page.
+ */
 export function Hero({
   about,
   title,
+  lead,
   cv,
   hiring,
   other,
   demo,
+  demoFirst = false,
   children,
 }: {
   about: string;
   title: string;
+  /** One short line under the title. */
+  lead?: string;
   cv: SideContent["cv"];
   /** Leads to the part that reads a job post. */
   hiring: { question: string; label: string };
   other: { question: string; label: string; to: string; onClick?: () => void };
   demo: ReactNode;
+  demoFirst?: boolean;
   children: ReactNode;
 }) {
   const request = useRequest();
   const { search } = useLocation();
+  const stage = <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{demo}</div>;
+  const columns = demoFirst
+    ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.22fr)] lg:gap-x-10 xl:gap-x-14"
+    : "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-x-14 xl:gap-x-20";
+
   return (
     <section className="wrap pb-14 pt-24 sm:pb-16 sm:pt-28 lg:pb-24 lg:pt-[7.4rem]">
-      <div className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:gap-x-20">
+      <div className={`grid items-start lg:grid-rows-[auto_1fr] ${columns}`}>
         <div>
-          <Vignette className="mb-7" />
+          <Vignette className={demoFirst ? "mb-5 sm:mb-7" : "mb-7"} />
           <div className="flex items-center gap-4">
             <img
               src={SITE.portraitSmall}
               alt={SITE.name}
               width={224}
               height={224}
-              fetchPriority="high"
+              // React 18 only knows this one in small letters.
+              {...{ fetchpriority: "high" }}
               className="h-16 w-16 rounded-2xl object-cover object-[50%_12%]"
             />
             <p className="leading-snug">
@@ -47,9 +62,14 @@ export function Hero({
               <span className="text-soft">{about}</span>
             </p>
           </div>
+          <h1 className="title-xl mt-5 sm:mt-6">{title}</h1>
+          {lead && <p className="mt-3 text-[1.12rem] leading-snug text-soft sm:mt-4 sm:text-[1.25rem]">{lead}</p>}
+        </div>
 
-          <h1 className="title-xl mt-6">{title}</h1>
-          <p className="mt-5 max-w-[34rem] text-[1.12rem] leading-relaxed text-soft">{children}</p>
+        {demoFirst && stage}
+
+        <div className={demoFirst ? "mt-9 lg:mt-6" : "mb-12 mt-5 lg:mb-0"}>
+          <p className="max-w-[34rem] text-[1.12rem] leading-relaxed text-soft">{children}</p>
 
           <div className="mt-7 flex flex-wrap items-center gap-2.5">
             {request && (
@@ -109,7 +129,8 @@ export function Hero({
             </li>
           </ul>
         </div>
-        {demo}
+
+        {!demoFirst && stage}
       </div>
     </section>
   );

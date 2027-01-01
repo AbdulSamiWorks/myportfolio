@@ -39,7 +39,7 @@ export function Header() {
             <Ledge border={0} />
           </div>
 
-          <Link to={home} className="flex items-center gap-2.5 py-2 pr-2 font-semibold">
+          <Link to={home} className="flex items-center gap-2.5 whitespace-nowrap py-2 pr-2 font-semibold">
             <Mark />
             {SITE.name}
           </Link>
@@ -66,10 +66,12 @@ export function Header() {
               href={cv.href}
               target="_blank"
               rel="noopener"
-              className="hidden h-11 items-center gap-2 rounded-xl bg-accent px-4 font-medium text-white transition-colors hover:bg-ink lg:flex"
+              className="hidden h-11 items-center gap-2 rounded-xl bg-accent px-3.5 font-medium text-white transition-colors hover:bg-ink min-[385px]:flex lg:px-4"
             >
-              <FileText size={17} />
-              {cv.label}
+              <FileText size={17} className="hidden lg:block" />
+              {/* The long name of the research CV has no room next to the menu. */}
+              <span className="lg:hidden">{cv.short}</span>
+              <span className="hidden lg:inline">{cv.label}</span>
             </a>
             <button
               type="button"

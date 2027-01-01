@@ -7,8 +7,8 @@ import { PAPERS, doiUrl } from "../content/papers.ts";
 import { SIDES } from "../content/sides.ts";
 import { SITE } from "../content/site.ts";
 import { PROJECTS } from "../content/work.ts";
+import { LiveSystem } from "../live/LiveSystem.tsx";
 import { JobMatch } from "../match/JobMatch.tsx";
-import { BusyShop } from "../traffic/BusyShop.tsx";
 import { CertificateCard, CertificateViewer } from "../ui/CertificateCard.tsx";
 import { Hero } from "../ui/Hero.tsx";
 import { PageHead } from "../ui/PageHead.tsx";
@@ -27,11 +27,11 @@ export default function Home() {
       <SoftwareHero />
       <Tools />
       <Suspense>
-        <JobMatch side="software" />
+        <SelectedWork />
       </Suspense>
       <Suspense>
         <DayJob />
-        <SelectedWork />
+        <JobMatch side="software" />
       </Suspense>
       <Suspense>
         <Research />
@@ -46,7 +46,8 @@ function SoftwareHero() {
   return (
     <Hero
       about={`Software and AI engineer at ${SITE.employer}, ${SITE.city}`}
-      title="I build AI that reads law and draws designs, and software that stays up."
+      title="I build AI systems, end to end."
+      lead="The models, the backends, and the screens people use."
       cv={SIDES.software.cv}
       hiring={{ question: "Hiring?", label: "Check me against your job post" }}
       other={{
@@ -55,11 +56,12 @@ function SoftwareHero() {
         to: SIDES.research.home,
         onClick: chooseResearch,
       }}
-      demo={<BusyShop />}
+      demo={<LiveSystem />}
+      demoFirst
     >
-      At work I've shipped <strong>80+ features</strong> in three live products. On my own I built a
-      legal assistant that <strong>130+ people</strong> have used, and an exam app with{" "}
-      <strong>450+ tests</strong> behind it.
+      At work I've shipped <strong>80+ features</strong> in three live products. On my own I built an AI
+      assistant that <strong>130+ people</strong> have used and an exam platform with{" "}
+      <strong>450+ tests</strong>. I'm also first author of <strong>two published papers</strong>.
     </Hero>
   );
 }
@@ -115,8 +117,11 @@ const SHOWN = PROJECTS.filter((project) => project.id !== "eye-disease");
 function SelectedWork() {
   return (
     <section id="work" className="wrap pt-16 sm:pt-28">
-      <h2 className="title-lg">Things I built, and the hard part of each</h2>
-      <div className="mt-8 space-y-14 sm:mt-10 sm:space-y-24">
+      <h2 className="title-lg">Systems I've built</h2>
+      <p className="mt-3 max-w-2xl text-lg text-soft">
+        Each one has a hard part. Press the buttons to see it, and how I solved it.
+      </p>
+      <div className="mt-10 space-y-16 sm:mt-12 sm:space-y-28">
         {SHOWN.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}

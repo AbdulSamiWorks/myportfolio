@@ -20,9 +20,9 @@ export default function Work() {
     <>
       <PageHead page={PAGES.work} />
       <div className="wrap pb-16 pt-28 sm:pb-28 sm:pt-40">
-        <h1 className="title-xl max-w-3xl">Work, with the decisions behind it</h1>
+        <h1 className="title-xl max-w-3xl">Systems I've designed and built</h1>
         <p className="mt-4 max-w-2xl text-lg text-soft sm:mt-5">
-          Four things I designed and built. Each one has something you can try right here.
+          Four of them, with the decisions behind each one, the numbers, and something to try.
         </p>
 
         {/* On a phone this is one row to swipe, so nobody has to scroll past everything. */}

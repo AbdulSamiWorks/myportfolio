@@ -1,46 +1,95 @@
+import type { ComponentType } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight, ChevronDown, ExternalLink } from "lucide-react";
 import type { Project } from "../content/work.ts";
+import { OfflineExam } from "../systems/OfflineExam.tsx";
+import { SourcedAnswer } from "../systems/SourcedAnswer.tsx";
 import { ExamPhones } from "../visuals/ExamPhones.tsx";
 import { EyeCase } from "../visuals/EyeCase.tsx";
 import { LawDesk } from "../visuals/LawDesk.tsx";
 import { LayerLab } from "../visuals/LayerLab.tsx";
 
-/** Something to try, and the soft colour it stands on. */
-const VISUALS: Record<Project["id"], [visual: () => JSX.Element, block: string]> = {
-  "pak-law-ai": [LawDesk, "bg-tint"],
-  "text-to-design": [LayerLab, "bg-two"],
-  "eye-disease": [EyeCase, "bg-two"],
-  "exam-room": [ExamPhones, "bg-three"],
+interface Look {
+  /** Something to try that shows the hard part. */
+  Demo: ComponentType;
+  /** A second look, for the work page: the real thing. With a label it opens on a press. */
+  More?: ComponentType;
+  moreLabel?: string;
+  /** The soft colour they stand on. */
+  block: string;
+}
+
+const LOOKS: Record<Project["id"], Look> = {
+  "pak-law-ai": { Demo: SourcedAnswer, More: LawDesk, moreLabel: "See a question and its answer", block: "bg-tint" },
+  "text-to-design": { Demo: LayerLab, block: "bg-two" },
+  "eye-disease": { Demo: EyeCase, block: "bg-two" },
+  "exam-room": { Demo: OfflineExam, More: ExamPhones, block: "bg-three" },
 };
 
 /**
- * A project: what it is, something to try, the hard part and the proof. On a
- * phone the picture comes right after the summary. On a wide screen it keeps its
- * own column and comes along, because the text can be long.
+ * A project: what it is, something to try, the hard part and the numbers. On a
+ * phone the demo comes right after the summary. On a wide screen it has its own
+ * column and comes along, because the text can be long.
  */
 export function ProjectCard({ project, full = false }: { project: Project; full?: boolean }) {
-  const [Visual, block] = VISUALS[project.id];
+  const { Demo, More, moreLabel, block } = LOOKS[project.id];
   const Title = full ? "h2" : "h3";
+  const tall = full && More;
   return (
     <article
       id={project.id}
-      className="grid gap-x-14 gap-y-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr] xl:gap-x-20"
+      className="grid gap-x-14 gap-y-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:grid-rows-[auto_1fr] xl:gap-x-20"
     >
       <div>
-        <Title className="title-lg">{project.name}</Title>
-        <p className="mt-3 text-[1.14rem] leading-relaxed">{project.summary}</p>
-        <ul className="mt-5 flex flex-wrap gap-x-2 gap-y-2">
-          {project.proof.map((fact) => (
-            <li key={fact} className={`rounded-lg px-2.5 py-1 text-[0.95rem] font-medium leading-snug ${block}`}>
-              {fact}
-            </li>
-          ))}
-        </ul>
+        <Title className="title-lg">{project.title}</Title>
+        <p className="mt-2.5 text-soft">
+          <strong>{project.name}</strong>, {project.made}
+        </p>
+        <p className="mt-4 text-[1.14rem] leading-relaxed">{project.summary}</p>
+        {project.numbers && (
+          <dl className="mt-6 flex divide-x divide-line border-y border-line py-4">
+            {project.numbers.map(({ value, what }) => (
+              <div key={what} className="flex flex-1 flex-col-reverse justify-end px-3.5 first:pl-0 last:pr-0 sm:px-5">
+                <dt className="mt-0.5 text-[0.92rem] leading-snug text-soft">{what}</dt>
+                <dd className="text-[1.55rem] font-semibold leading-tight tracking-tight sm:text-[1.8rem]">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {project.flow && (
+          <ol className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2.5 border-y border-line py-4 font-medium leading-tight">
+            {project.flow.map((step, index) => (
+              <li key={step} className="flex items-center gap-2">
+                {index > 0 && <ArrowRight size={16} className="shrink-0 text-soft" />}
+                <span className={`rounded-lg px-2.5 py-1.5 ${block}`}>{step}</span>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
 
-      <div className={`self-start rounded-3xl p-2.5 sm:p-6 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1 ${block}`}>
-        <Visual />
+      <div
+        className={`-mx-2 self-start rounded-3xl p-2.5 sm:mx-0 sm:p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 ${block} ${
+          tall ? "" : "lg:sticky lg:top-28"
+        }`}
+      >
+        <Demo />
+        {tall &&
+          (moreLabel ? (
+            <details className="group/more mt-2.5 sm:mt-3">
+              <summary className="btn-plain w-full cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden">
+                {moreLabel}
+                <ChevronDown size={18} className="shrink-0 transition-transform group-open/more:rotate-180" />
+              </summary>
+              <div className="mt-2.5 sm:mt-3">
+                <More />
+              </div>
+            </details>
+          ) : (
+            <div className="mt-2.5 sm:mt-5">
+              <More />
+            </div>
+          ))}
       </div>
 
       <div>
@@ -88,7 +137,7 @@ export function ProjectCard({ project, full = false }: { project: Project; full?
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-main grow sm:grow-0"
+              className={`${full ? "btn-main" : "btn-plain"} grow sm:grow-0`}
             >
               {label}
               <ExternalLink size={17} />

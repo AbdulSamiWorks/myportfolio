@@ -10,7 +10,7 @@ export type Side = "software" | "research";
 export interface SideContent {
   home: string;
   role: string;
-  cv: { href: string; label: string; open: string };
+  cv: { href: string; short: string; label: string; open: string };
   closing: { title: string; text: string };
   /** Work that this side shows first. */
   first?: string;
@@ -20,7 +20,7 @@ export const SIDES: Record<Side, SideContent> = {
   software: {
     home: "/",
     role: SITE.role,
-    cv: { href: SITE.resume, label: "Résumé", open: "Open my résumé" },
+    cv: { href: SITE.resume, short: "Résumé", label: "Résumé", open: "Open my résumé" },
     closing: {
       title: "Have a problem that AI should solve?",
       text: "A role, a project or just an idea: tell me about it. Two lines are enough.",
@@ -31,6 +31,7 @@ export const SIDES: Record<Side, SideContent> = {
     role: "AI researcher",
     cv: {
       href: "/Abdul-Sami-Research-CV.pdf",
+      short: "CV",
       label: "Research CV",
       open: "Open my research CV",
     },

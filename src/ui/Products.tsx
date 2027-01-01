@@ -13,17 +13,20 @@ export function Products() {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className={`group flex h-full flex-col rounded-2xl p-5 sm:p-6 ${BLOCKS[index % BLOCKS.length]}`}
+            className={`group grid h-full grid-cols-[1fr_auto] gap-x-4 rounded-2xl px-5 py-4 md:flex md:flex-col md:p-6 ${BLOCKS[index % BLOCKS.length]}`}
           >
             <span className="flex items-center justify-between gap-3">
               <span className="title-md transition-colors group-hover:text-accent">{name}</span>
-              <ExternalLink size={17} className="shrink-0 text-soft transition-colors group-hover:text-accent" />
+              <ExternalLink size={17} className="hidden shrink-0 text-soft transition-colors group-hover:text-accent md:block" />
             </span>
-            <span className="mb-5 mt-1 text-[1.05rem] leading-snug text-soft">{what}</span>
-            <span className="mt-auto flex items-center gap-2 font-medium">
+            {/* On a phone the rating stands next to the name, so all three fit on one screen. */}
+            <span className="col-start-2 row-start-1 flex items-center gap-1.5 font-medium md:order-last md:mt-auto md:gap-2">
               <Star size={16} className="shrink-0 fill-accent text-accent" />
-              {rating} from {where}
+              {rating}
+              <span className="sr-only md:not-sr-only"> from {where}</span>
+              <ExternalLink size={16} className="ml-1.5 shrink-0 text-soft md:hidden" />
             </span>
+            <span className="col-span-2 mt-0.5 text-[1.05rem] leading-snug text-soft md:mb-5 md:mt-1">{what}</span>
           </a>
         </li>
       ))}
