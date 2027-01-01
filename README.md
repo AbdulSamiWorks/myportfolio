@@ -39,7 +39,7 @@ in the top bar does the same. It can also stop everything that moves.
 | What the two front doors say | `src/content/sides.ts` |
 | Projects and live products | `src/content/work.ts` |
 | Papers | `src/content/papers.ts` |
-| Jobs, skills, degree, hackathons, articles | `src/content/about.ts` |
+| Jobs, how I work, skills, degree, hackathons, articles | `src/content/about.ts` |
 | Certificates | `src/content/certificates.ts`, with pictures in `public/certificates/` |
 | Page titles and link previews | `src/content/pages.ts` |
 | The colours of an event or a season | `src/season/colours.css` |

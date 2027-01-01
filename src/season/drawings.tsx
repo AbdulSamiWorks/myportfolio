@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ACCENT, GOLD, INK, LEAF, MID, ROSE, SURFACE, WOOD } from "../shared/paints.ts";
 
 /**
  * The small things that belong to each special day, drawn by hand. Everything
@@ -6,15 +7,7 @@ import type { ReactNode } from "react";
  * y = 0 and goes down. The outlines and a few fills follow the day's colours.
  * Everything else has the colour it has in life: gold, rose, pine, dates.
  */
-const INK = "rgb(var(--ink))";
-const SURFACE = "rgb(var(--surface))";
-const MID = "rgb(var(--mid))";
-const ACCENT = "rgb(var(--accent))";
-const GOLD = "#F5C86B";
-const ROSE = "#EE8C93";
-const LEAF = "#7DBB97";
 const DATE = "#A15F3E";
-const WOOD = "#C79A6B";
 const CLAY = "#DE9A6C";
 
 const thin = { strokeWidth: 1.1 } as const;

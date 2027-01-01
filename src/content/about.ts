@@ -6,7 +6,9 @@ export interface Job {
   where: string;
   from: string;
   to: string;
-  /** Parts wrapped in ** are shown in bold. */
+  /** The home page shows only this line. */
+  short: string;
+  /** Parts wrapped in ** are shown in bold, here and in `short`. */
   points: string[];
 }
 
@@ -17,6 +19,7 @@ export const JOBS: Job[] = [
     where: "Islamabad",
     from: "Sep 2025",
     to: "now",
+    short: "**80+ features** in three live products. Promoted **within 3 months**.",
     points: [
       "Shipped **80+ features** in three live products: KIXXL, Syncerize and InstaDoodle.",
       "Built the **text-to-design system** that turns one rough line into an editable canvas.",
@@ -30,6 +33,7 @@ export const JOBS: Job[] = [
     where: "Remote",
     from: "Sep 2024",
     to: "Sep 2025",
+    short: "**4 apps** on GPT-4 and LangChain. One grew to **130+ users**.",
     points: [
       "Built **4 apps** on GPT-4 and LangChain: a legal assistant, a document chat, a persona bot and a proposal reviewer.",
       "Took the legal assistant from an idea to **130+ users**.",
@@ -42,6 +46,7 @@ export const JOBS: Job[] = [
     where: "Islamabad",
     from: "Aug 2024",
     to: "Sep 2025",
+    short: "**Two first-author papers**, one on eye disease and one on sarcasm.",
     points: [
       "Detected eye disease with **99%+ accuracy** across five clients, without moving patient images.",
       "Detected sarcasm with **98%+ accuracy** using a federated BiLSTM that beat GRU and LSTM.",
@@ -54,28 +59,63 @@ export const JOBS: Job[] = [
     where: "Rawalpindi",
     from: "Jun 2023",
     to: "Sep 2023",
+    short: "An online shop, a school system and a quiz app in React and Node.js.",
     points: ["Built an online shop, a school management system and a quiz app with React and Node.js."],
   },
 ];
 
 export const SKILLS: { group: string; items: string[] }[] = [
   {
-    group: "Generative AI",
-    items: ["LLMs", "RAG", "AI agents", "LangChain", "Self-hosted models", "Hugging Face", "Ollama"],
+    group: "AI",
+    items: [
+      "LLMs",
+      "RAG",
+      "AI agents",
+      "Federated learning",
+      "Model evaluation",
+      "PyTorch",
+      "TensorFlow",
+      "LangChain",
+      "Hugging Face",
+      "Ollama",
+    ],
   },
   {
-    group: "Machine learning",
-    items: ["PyTorch", "TensorFlow", "Federated learning", "Model evaluation"],
+    group: "Backend and data",
+    items: ["Python", "FastAPI", "Flask", "Node.js", "Express", "PostgreSQL", "MySQL", "MongoDB", "Qdrant"],
   },
-  { group: "Backend", items: ["Python", "FastAPI", "Flask", "Node.js", "Express", "REST APIs"] },
   {
     group: "Frontend",
     items: ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS", "Vue.js"],
   },
-  { group: "Databases", items: ["PostgreSQL", "MySQL", "MongoDB", "Qdrant"] },
   {
     group: "Deployment",
     items: ["Docker", "AWS", "GCP", "Linux", "Git", "Load balancing", "Caching"],
+  },
+];
+
+/** How he works, each with the project that shows it. The drawings are in src/visuals/HowIWork.tsx. */
+export const HABITS: { id: "test" | "offline" | "private"; title: string; text: string; to: string; link: string }[] = [
+  {
+    id: "test",
+    title: "I test before I trust",
+    text: "Before I trusted my legal assistant, I gave it 750+ legal questions and scored every answer.",
+    to: "/projects#pak-law-ai",
+    link: "See Pak-Law AI",
+  },
+  {
+    id: "offline",
+    title: "I build for bad internet",
+    text: "My exam app saves every answer on the phone first, so a dropped connection loses nothing.",
+    to: "/projects#exam-room",
+    link: "See Exam Room",
+  },
+  {
+    id: "private",
+    title: "I leave private data where it is",
+    text: "Both of my papers train a model without collecting anyone's scans or messages.",
+    to: "/research",
+    link: "See the research",
   },
 ];
 
