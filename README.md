@@ -21,12 +21,15 @@ between the two is in `src/content/sides.ts`.
 - **A site that changes with the day** (`src/season/`). Soft snow settles in winter, and it rains
   here when it rains near you. Ramadan, both Eids, 14 August, Christmas and New Year each have their
   own small drawings. Islamic dates come from the calendar in the browser, so nobody updates them.
+- **Twelve sets of colours** (`src/season/colours.css`). Every event and season has its own: one
+  strong colour for buttons and links, three soft ones for the blocks, and a sky at the top of the
+  page. A test checks that every word stays easy to read in all of them.
 
 ## See another day
 
 Add `?scene=` to the address: `new-year`, `ramadan`, `eid-al-fitr`, `eid-al-adha`,
 `independence-day`, `christmas`, `winter`, `spring`, `summer`, `autumn`, `rain` or `snow`. The button
-in the top bar does the same, and turns everything off.
+in the top bar does the same. It can also stop everything that moves.
 
 ## Change something
 
@@ -39,7 +42,7 @@ in the top bar does the same, and turns everything off.
 | Jobs, skills, degree, hackathons, articles | `src/content/about.ts` |
 | Certificates | `src/content/certificates.ts`, with pictures in `public/certificates/` |
 | Page titles and link previews | `src/content/pages.ts` |
-| Colours, for day and night | the top of `src/index.css` |
+| The colours of an event or a season | `src/season/colours.css` |
 | Résumé and research CV | the two PDFs in `public/` |
 
 The sitemap, link previews and `llms.txt` are made from these files on every build.
