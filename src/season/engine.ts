@@ -1,11 +1,10 @@
-import { Fireworks } from "./fireworks.ts";
-import { Meadow } from "./meadow.ts";
+import { readLook, whenLookChanges, type Look } from "../shared/draw.ts";
 import { paint, type Kind, type Piece } from "./paint.ts";
 import type { Scene } from "./scenes.ts";
 import { Surface, type Settle } from "./surface.ts";
 
 /**
- * Runs the falling, settling and growing on two canvases. Small flakes and rain
+ * Runs the falling and settling on two canvases. Small flakes and rain
  * fall in front of the page. Anything big enough to hide a word falls behind it.
  * Neither takes clicks. Both slow down while you read and stop when the tab is
  * hidden.
@@ -34,8 +33,8 @@ interface Ledge {
   dirty: boolean;
 }
 
-const LEDGE_HEIGHT = 15;
-const LEDGE_CANVAS = 26;
+const LEDGE_HEIGHT = 9;
+const LEDGE_CANVAS = 16;
 const MAX_PIXEL_RATIO = 2;
 
 const between = (low: number, high: number) => low + Math.random() * (high - low);
@@ -46,8 +45,6 @@ export class SeasonEngine {
   private readonly back: CanvasRenderingContext2D;
   private readonly still: boolean;
   private readonly ground: Surface;
-  private readonly meadow = new Meadow();
-  private readonly fireworks = new Fireworks();
   private readonly ledges = new Set<Ledge>();
   private readonly watcher: IntersectionObserver;
 
@@ -58,14 +55,15 @@ export class SeasonEngine {
   private height = 0;
   private frame = 0;
   private last = 0;
-  private time = 0;
+  private look: Look = readLook();
+  private readonly forgetLook: () => void;
 
   constructor(front: HTMLCanvasElement, back: HTMLCanvasElement, still: boolean) {
     this.front = front.getContext("2d")!;
     this.back = back.getContext("2d")!;
     this.still = still;
     const small = window.innerWidth < 640;
-    this.ground = new Surface({ maxHeight: small ? 24 : 40, maxPieces: small ? 46 : 110, taper: false });
+    this.ground = new Surface({ maxHeight: small ? 18 : 28, maxPieces: small ? 16 : 40, taper: false });
     this.watcher = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         for (const ledge of this.ledges) {
@@ -76,11 +74,16 @@ export class SeasonEngine {
     window.addEventListener("resize", this.measure);
     window.addEventListener("pointermove", this.onPointer, { passive: true });
     document.addEventListener("visibilitychange", this.onVisibility);
+    this.forgetLook = whenLookChanges(() => {
+      this.look = readLook();
+      this.show(this.scene);
+    });
     this.measure();
   }
 
   destroy(): void {
     this.stop();
+    this.forgetLook();
     this.watcher.disconnect();
     window.removeEventListener("resize", this.measure);
     window.removeEventListener("pointermove", this.onPointer);
@@ -92,13 +95,8 @@ export class SeasonEngine {
     this.scene = scene;
     this.flying = [];
     this.splashes = [];
-    this.fireworks.reset();
     const settle = settleFor(scene);
     this.ground.reset(settle, this.width, this.still ? 0.75 : 0.34);
-    this.meadow.reset(
-      this.width,
-      scene?.id === "spring" ? "spring" : scene?.id === "summer" ? "summer" : "none",
-    );
     for (const ledge of this.ledges) this.clearLedge(ledge, settle);
 
     if (!scene) {
@@ -118,7 +116,7 @@ export class SeasonEngine {
     const ledge: Ledge = {
       card,
       canvas,
-      surface: new Surface({ maxHeight: LEDGE_HEIGHT, maxPieces: 9, taper: true }),
+      surface: new Surface({ maxHeight: LEDGE_HEIGHT, maxPieces: 5, taper: true }),
       box: card.getBoundingClientRect(),
       visible: false,
       dirty: true,
@@ -183,7 +181,6 @@ export class SeasonEngine {
     if (!scene) return;
     const seconds = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
-    this.time += seconds;
 
     this.wipe();
 
@@ -208,22 +205,22 @@ export class SeasonEngine {
       return true;
     });
 
-    if (scene.fireworks) {
-      this.fireworks.paint(this.back, seconds, this.width, this.height, scene.colors, this.calm() > 0.9);
-    }
     this.paintSplashes(seconds);
-    this.paintGround(seconds);
+    this.paintGround();
 
     for (const ledge of this.ledges) if (ledge.dirty && ledge.visible) this.paintLedge(ledge);
   };
 
-  private paintGround(seconds: number): void {
+  private paintGround(): void {
     const c = this.front;
     c.save();
     c.translate(0, this.height);
-    this.meadow.paint(c, seconds, this.time);
-    this.ground.paint(c, this.time);
+    this.ground.paint(c, this.snow());
     c.restore();
+  }
+
+  private snow() {
+    return { snow: this.look.snow, edge: this.look["snow-edge"] };
   }
 
   // ---- In the air -----------------------------------------------------------
@@ -236,9 +233,9 @@ export class SeasonEngine {
 
   private wanted(scene: Scene): number {
     const area = this.width * this.height;
-    const per = { snow: 15000, party: 24000, petals: 30000, leaves: 34000, rain: 14000, stars: 36000, seeds: 90000 };
+    const per = { snow: 15000, petals: 46000, leaves: 52000, jasmine: 46000, rain: 16000, stars: 34000, seeds: 110000 };
     const count = (area / per[scene.air]) * scene.strength * this.calm();
-    return Math.round(Math.min(100, Math.max(6, count)));
+    return Math.round(Math.min(90, Math.max(4, count)));
   }
 
   private launch(scene: Scene, anywhere: boolean): Flying {
@@ -249,7 +246,7 @@ export class SeasonEngine {
     return {
       kind,
       size,
-      color: kind === "flake" ? "#FFFFFF" : pick(scene.colors),
+      color: this.colorFor(kind, scene),
       x: fromSide && !anywhere ? -20 : between(-20, this.width + 20),
       y: anywhere
         ? between(-20, this.height * 0.92)
@@ -267,13 +264,18 @@ export class SeasonEngine {
     };
   }
 
+  private colorFor(kind: Kind, scene: Scene): string {
+    if (kind === "flake" || kind === "crystal" || kind === "drop") return this.look.flake;
+    if (kind === "seed") return this.look.soft;
+    return pick(scene.colors);
+  }
+
   private kindFor(scene: Scene): Kind {
     switch (scene.air) {
       case "snow":
-        if (scene.fireworks && Math.random() < 0.3) return "paper";
-        return Math.random() < 0.34 ? "crystal" : "flake";
-      case "party":
-        return "paper";
+        return Math.random() < 0.14 ? "crystal" : "flake";
+      case "jasmine":
+        return "jasmine";
       case "petals":
         return "petal";
       case "leaves":
@@ -288,7 +290,7 @@ export class SeasonEngine {
   }
 
   private move(piece: Flying, seconds: number): void {
-    piece.phase += piece.flutter * seconds * (piece.kind === "paper" ? 3.2 : 1);
+    piece.phase += piece.flutter * seconds;
     piece.turn += piece.spin * seconds;
     switch (piece.kind) {
       case "star":
@@ -305,7 +307,7 @@ export class SeasonEngine {
         piece.x -= piece.speed * 0.16 * seconds;
         break;
       default: {
-        const swing = piece.kind === "leaf" || piece.kind === "petal" ? 46 : 20;
+        const swing = piece.kind === "flake" || piece.kind === "crystal" ? 16 : 40;
         piece.y += piece.speed * seconds;
         piece.x += (piece.drift * 12 + Math.sin(piece.phase) * swing) * seconds;
       }
@@ -340,8 +342,8 @@ export class SeasonEngine {
   private paintSplashes(seconds: number): void {
     const c = this.front;
     this.splashes = this.splashes.filter((splash) => (splash.age += seconds) < 0.22);
-    c.strokeStyle = "#2563EB";
-    c.lineWidth = 2;
+    c.strokeStyle = this.look.flake;
+    c.lineWidth = 1.1;
     c.lineCap = "round";
     for (const { x, y, age } of this.splashes) {
       const spread = 3 + age * 34;
@@ -369,8 +371,7 @@ export class SeasonEngine {
   // ---- On the cards ---------------------------------------------------------
 
   private clearLedge(ledge: Ledge, settle: Settle): void {
-    const allowed = settle === "water" ? "nothing" : settle;
-    ledge.surface.reset(allowed, ledge.card.offsetWidth, this.still ? 0.7 : 0.22);
+    ledge.surface.reset(settle, ledge.card.offsetWidth, this.still ? 0.7 : 0.25);
     this.sizeLedge(ledge);
   }
 
@@ -391,24 +392,23 @@ export class SeasonEngine {
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
     c.clearRect(0, 0, ledge.card.offsetWidth, LEDGE_CANVAS);
     c.translate(0, LEDGE_CANVAS);
-    ledge.surface.paint(c, 0);
+    ledge.surface.paint(c, this.snow());
     ledge.dirty = false;
   }
 
   // ---- Less motion ----------------------------------------------------------
 
-  /** One still picture: settled snow or flowers, and nothing moving. */
+  /** One still picture: settled snow, leaves or petals, and nothing moving. */
   private paintStill(scene: Scene): void {
     this.wipe();
     const settle = settleFor(scene);
     if (settle === "pieces") {
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 24; i++) {
         const piece = this.launch(scene, true);
         this.ground.catch(piece, piece.x);
       }
     }
-    this.meadow.finish();
-    this.paintGround(0);
+    this.paintGround();
   }
 }
 
@@ -419,26 +419,24 @@ const SHAPES: Record<
   Kind,
   { size: [number, number]; speed: [number, number]; spins: boolean }
 > = {
-  flake: { size: [1.6, 3.8], speed: [38, 72], spins: false },
-  crystal: { size: [5, 9.5], speed: [34, 52], spins: true },
-  paper: { size: [6, 10], speed: [60, 105], spins: true },
-  petal: { size: [5, 8], speed: [38, 62], spins: true },
-  leaf: { size: [7, 11], speed: [42, 70], spins: true },
-  drop: { size: [6, 11], speed: [620, 860], spins: false },
-  star: { size: [3.5, 8], speed: [6, 14], spins: false },
-  seed: { size: [6, 9], speed: [22, 40], spins: false },
+  flake: { size: [1.1, 3.3], speed: [26, 54], spins: false },
+  crystal: { size: [4, 7], speed: [24, 38], spins: true },
+  petal: { size: [4, 6.5], speed: [26, 44], spins: true },
+  leaf: { size: [5.5, 9], speed: [30, 50], spins: true },
+  jasmine: { size: [5, 7.5], speed: [26, 42], spins: true },
+  drop: { size: [5, 9], speed: [560, 780], spins: false },
+  star: { size: [2.5, 5.5], speed: [3, 8], spins: false },
+  seed: { size: [5, 8], speed: [18, 32], spins: false },
 };
 
 function settleFor(scene: Scene | null): Settle {
   switch (scene?.air) {
     case "snow":
       return "snow";
-    case "party":
     case "petals":
     case "leaves":
+    case "jasmine":
       return "pieces";
-    case "rain":
-      return "water";
     default:
       return "nothing";
   }

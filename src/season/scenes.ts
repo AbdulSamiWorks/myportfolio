@@ -21,10 +21,7 @@ export type SceneId =
   | "autumn";
 
 /** What falls through the air. */
-export type Air = "snow" | "party" | "petals" | "leaves" | "rain" | "stars" | "seeds";
-
-/** What hangs from the top bar. */
-export type Trim = "none" | "lights" | "bunting" | "lanterns" | "blossom" | "sun" | "clouds";
+export type Air = "snow" | "petals" | "leaves" | "jasmine" | "rain" | "stars" | "seeds";
 
 export interface Scene {
   id: SceneId;
@@ -32,18 +29,16 @@ export interface Scene {
   /** Why the visitor is seeing it, in one short sentence. */
   reason: string;
   air: Air;
-  trim: Trim;
   /** How busy the air is, where 1 is normal. */
   strength: number;
-  /** New Year only: fireworks. */
-  fireworks?: boolean;
-  /** Small printed greeting on the home page. */
+  /** Special days only: the words next to that day's drawings. */
   greeting?: { text: string; urdu?: "eid" | "ramadan" | "azadi" | "newYear" };
+  /** What falls is one of these colours. Snow and rain take theirs from the page. */
   colors: string[];
 }
 
-const PARTY = ["#FACC15", "#2563EB", "#FFA48E", "#B9F2C6", "#FFFFFF"];
-const SNOW = ["#FFFFFF"];
+const GOLD = ["#D9BE8C", "#E3CDA2"];
+const ROSE = ["#E3B3BB", "#EBC8CC", "#D99DA8"];
 
 export const SCENES: Record<SceneId, Scene> = {
   "new-year": {
@@ -51,115 +46,102 @@ export const SCENES: Record<SceneId, Scene> = {
     name: "New Year",
     reason: "It's New Year.",
     air: "snow",
-    trim: "bunting",
-    strength: 0.9,
-    fireworks: true,
+    strength: 1,
     greeting: { text: "Happy New Year", urdu: "newYear" },
-    colors: PARTY,
+    colors: [],
   },
   christmas: {
     id: "christmas",
     name: "Christmas",
     reason: "It's Christmas.",
     air: "snow",
-    trim: "lights",
-    strength: 1.1,
+    strength: 1.2,
     greeting: { text: "Merry Christmas" },
-    colors: ["#E11D48", "#FACC15", "#16A34A", "#2563EB"],
+    colors: [],
   },
   ramadan: {
     id: "ramadan",
     name: "Ramadan",
     reason: "It's Ramadan.",
     air: "stars",
-    trim: "lanterns",
     strength: 1,
     greeting: { text: "Ramadan Mubarak", urdu: "ramadan" },
-    colors: ["#FACC15", "#FDE68A", "#FFFFFF"],
+    colors: GOLD,
   },
   "eid-al-fitr": {
     id: "eid-al-fitr",
     name: "Eid al-Fitr",
     reason: "It's Eid al-Fitr.",
-    air: "party",
-    trim: "lanterns",
+    air: "petals",
     strength: 1,
     greeting: { text: "Eid Mubarak", urdu: "eid" },
-    colors: PARTY,
+    colors: ROSE,
   },
   "eid-al-adha": {
     id: "eid-al-adha",
     name: "Eid al-Adha",
     reason: "It's Eid al-Adha.",
-    air: "party",
-    trim: "lanterns",
-    strength: 0.9,
+    air: "stars",
+    strength: 0.7,
     greeting: { text: "Eid Mubarak", urdu: "eid" },
-    colors: PARTY,
+    colors: GOLD,
   },
   "independence-day": {
     id: "independence-day",
     name: "14 August",
     reason: "It's Pakistan's Independence Day.",
-    air: "party",
-    trim: "bunting",
-    strength: 0.9,
+    air: "jasmine",
+    strength: 1,
     greeting: { text: "Happy Independence Day", urdu: "azadi" },
-    colors: ["#15803D", "#FFFFFF", "#15803D", "#B9F2C6"],
+    colors: GOLD,
   },
   snow: {
     id: "snow",
     name: "Snow",
     reason: "It's snowing near you.",
     air: "snow",
-    trim: "clouds",
-    strength: 1.6,
-    colors: SNOW,
+    strength: 1.7,
+    colors: [],
   },
   rain: {
     id: "rain",
     name: "Rain",
     reason: "It's raining near you.",
     air: "rain",
-    trim: "clouds",
     strength: 1,
-    colors: ["#2563EB"],
+    colors: [],
   },
   winter: {
     id: "winter",
     name: "Winter",
     reason: "It's winter.",
     air: "snow",
-    trim: "none",
     strength: 1,
-    colors: SNOW,
+    colors: [],
   },
   spring: {
     id: "spring",
     name: "Spring",
     reason: "It's spring.",
     air: "petals",
-    trim: "blossom",
     strength: 1,
-    colors: ["#F9A8D4", "#E9B8FF", "#FFFFFF", "#FBCFE8"],
+    colors: ROSE,
   },
   summer: {
     id: "summer",
     name: "Summer",
     reason: "It's summer.",
     air: "seeds",
-    trim: "sun",
     strength: 1,
-    colors: ["#FFFFFF"],
+    colors: [],
   },
   autumn: {
     id: "autumn",
     name: "Autumn",
     reason: "It's autumn.",
     air: "leaves",
-    trim: "none",
     strength: 1,
-    colors: ["#EA580C", "#FACC15", "#B45309", "#DC2626"],
+    colors: ["#C98F58", "#B8744F", "#D3AC73", "#9C6B4A"],
   },
 };
 

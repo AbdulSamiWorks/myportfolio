@@ -1,10 +1,7 @@
-/** Everything that falls is drawn here, in the same flat, outlined style as the site. */
-export const INK = "#0A0A0A";
-/** Snow is outlined in blue, so it never competes with the black text under it. */
-const ICE = "#2F6FED";
+/** Everything that falls is drawn here: small, flat and soft, so the words always win. */
 const TAU = Math.PI * 2;
 
-export type Kind = "flake" | "crystal" | "paper" | "petal" | "leaf" | "drop" | "star" | "seed";
+export type Kind = "flake" | "crystal" | "petal" | "leaf" | "jasmine" | "drop" | "star" | "seed";
 
 export interface Piece {
   kind: Kind;
@@ -25,7 +22,7 @@ export function paint(c: Canvas, piece: Piece): void {
   c.translate(piece.x, piece.y);
   c.rotate(piece.turn);
   c.fillStyle = piece.color;
-  c.strokeStyle = INK;
+  c.strokeStyle = piece.color;
   c.lineJoin = "round";
   c.lineCap = "round";
   PAINTERS[piece.kind](c, piece);
@@ -34,17 +31,15 @@ export function paint(c: Canvas, piece: Piece): void {
 
 const PAINTERS: Record<Kind, (c: Canvas, piece: Piece) => void> = {
   flake(c, { size }) {
+    c.globalAlpha = 0.45 + Math.min(0.45, size / 8);
     c.beginPath();
     c.arc(0, 0, size, 0, TAU);
     c.fill();
-    c.lineWidth = size > 2.8 ? 1.75 : 1.25;
-    c.strokeStyle = ICE;
-    c.stroke();
   },
 
   crystal(c, { size }) {
-    c.lineWidth = 1.9;
-    c.strokeStyle = ICE;
+    c.globalAlpha = 0.85;
+    c.lineWidth = 1.1;
     c.beginPath();
     for (let arm = 0; arm < 6; arm++) {
       const angle = (arm * TAU) / 6;
@@ -53,55 +48,61 @@ const PAINTERS: Record<Kind, (c: Canvas, piece: Piece) => void> = {
       c.moveTo(0, 0);
       c.lineTo(cos * size, sin * size);
       const from = size * 0.58;
-      const tip = size * 0.34;
+      const tip = size * 0.32;
       for (const side of [-0.9, 0.9]) {
         c.moveTo(cos * from, sin * from);
-        c.lineTo(
-          cos * from + Math.cos(angle + side) * tip,
-          sin * from + Math.sin(angle + side) * tip,
-        );
+        c.lineTo(cos * from + Math.cos(angle + side) * tip, sin * from + Math.sin(angle + side) * tip);
       }
     }
     c.stroke();
   },
 
-  paper(c, { size, phase }) {
-    // Paper flips in the air: squash it so it seems to turn towards you.
-    const height = Math.max(0.25, Math.abs(Math.cos(phase))) * size * 1.5;
-    c.beginPath();
-    c.rect(-size / 2, -height / 2, size, height);
-    c.fill();
-    c.lineWidth = 1.75;
-    c.stroke();
-  },
-
   petal(c, { size }) {
+    c.globalAlpha = 0.8;
     c.beginPath();
     c.moveTo(0, -size);
     c.bezierCurveTo(size * 0.95, -size * 0.7, size * 0.75, size * 0.55, 0, size * 0.8);
     c.bezierCurveTo(-size * 0.75, size * 0.55, -size * 0.95, -size * 0.7, 0, -size);
     c.fill();
-    c.lineWidth = 1.75;
-    c.stroke();
   },
 
   leaf(c, { size }) {
+    c.globalAlpha = 0.85;
     c.beginPath();
     c.moveTo(0, -size);
-    c.quadraticCurveTo(size * 0.9, -size * 0.35, 0, size);
-    c.quadraticCurveTo(-size * 0.9, -size * 0.35, 0, -size);
+    c.quadraticCurveTo(size * 0.85, -size * 0.3, 0, size);
+    c.quadraticCurveTo(-size * 0.85, -size * 0.3, 0, -size);
     c.fill();
-    c.lineWidth = 1.75;
-    c.stroke();
+    c.lineWidth = 1;
     c.beginPath();
-    c.moveTo(0, -size * 0.5);
-    c.lineTo(0, size * 1.45);
+    c.moveTo(0, size * 0.9);
+    c.lineTo(0, size * 1.4);
     c.stroke();
   },
 
-  drop(c, { size, color }) {
-    c.strokeStyle = color;
-    c.lineWidth = 2.5;
+  /** Pakistan's national flower. */
+  jasmine(c, { size, color }) {
+    c.globalAlpha = 0.95;
+    c.fillStyle = "#FFFFFF";
+    c.lineWidth = 0.9;
+    for (let petal = 0; petal < 5; petal++) {
+      c.save();
+      c.rotate((petal * TAU) / 5);
+      c.beginPath();
+      c.ellipse(0, -size * 0.62, size * 0.36, size * 0.58, 0, 0, TAU);
+      c.fill();
+      c.stroke();
+      c.restore();
+    }
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(0, 0, size * 0.2, 0, TAU);
+    c.fill();
+  },
+
+  drop(c, { size }) {
+    c.globalAlpha = 0.6;
+    c.lineWidth = 1.2;
     c.beginPath();
     c.moveTo(0, -size);
     c.lineTo(0, size);
@@ -109,24 +110,23 @@ const PAINTERS: Record<Kind, (c: Canvas, piece: Piece) => void> = {
   },
 
   star(c, { size, phase }) {
-    const glow = size * (0.72 + 0.28 * Math.sin(phase));
-    const waist = glow * 0.28;
+    c.globalAlpha = 0.45 + 0.4 * Math.sin(phase);
+    const waist = size * 0.24;
     c.beginPath();
     for (let point = 0; point < 8; point++) {
-      const radius = point % 2 === 0 ? glow : waist;
+      const radius = point % 2 === 0 ? size : waist;
       const angle = (point * TAU) / 8 - Math.PI / 2;
       c.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
     }
     c.closePath();
     c.fill();
-    c.lineWidth = 1.5;
-    c.stroke();
   },
 
   seed(c, { size }) {
-    c.lineWidth = 1.5;
+    c.globalAlpha = 0.75;
+    c.lineWidth = 0.9;
     c.beginPath();
-    c.moveTo(0, size * 1.1);
+    c.moveTo(0, size * 1.2);
     c.lineTo(0, 0);
     for (let hair = -2; hair <= 2; hair++) {
       const angle = -Math.PI / 2 + hair * 0.42;
@@ -135,8 +135,7 @@ const PAINTERS: Record<Kind, (c: Canvas, piece: Piece) => void> = {
     }
     c.stroke();
     c.beginPath();
-    c.ellipse(0, size * 1.25, 1.6, 2.8, 0, 0, TAU);
-    c.fillStyle = INK;
+    c.ellipse(0, size * 1.3, 1.1, 2, 0, 0, TAU);
     c.fill();
   },
 };

@@ -5,8 +5,8 @@ import {
   Flower2,
   Flag,
   Leaf,
+  Moon,
   MoonStar,
-  PartyPopper,
   Power,
   Snowflake,
   Sparkles,
@@ -22,8 +22,8 @@ const ICONS: Record<SceneId, LucideIcon> = {
   "new-year": Sparkles,
   christmas: TreePine,
   ramadan: MoonStar,
-  "eid-al-fitr": PartyPopper,
-  "eid-al-adha": PartyPopper,
+  "eid-al-fitr": Moon,
+  "eid-al-adha": MoonStar,
   "independence-day": Flag,
   snow: CloudSnow,
   rain: CloudRain,
@@ -83,24 +83,24 @@ export function SeasonButton() {
         aria-controls={panel}
         aria-label={`Seasonal look: ${on ? shown.name : "off"}. Change it`}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-11 items-center gap-1.5 rounded-full border-[3px] border-ink bg-white px-3 font-bold tabular-nums transition-colors hover:bg-sky"
+        className="flex h-11 items-center gap-1.5 rounded-xl border border-line px-3 font-medium tabular-nums transition-colors hover:border-ink/40"
       >
-        <Icon size={20} strokeWidth={2.5} />
+        <Icon size={18} className="text-accent" />
         {sky?.near ? `${sky.near.temperature}°` : <span className="hidden sm:inline">{on ? shown.name : "Off"}</span>}
       </button>
 
       {open && (
         <div
           id={panel}
-          className="fixed inset-x-3 top-[5.4rem] max-h-[calc(100dvh-7rem)] overflow-y-auto border-4 border-ink bg-white p-4 shadow-block sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+1.1rem)] sm:w-[23rem]"
+          className="panel fixed inset-x-3 top-[4.9rem] max-h-[calc(100dvh-6rem)] overflow-y-auto p-5 shadow-[0_24px_60px_-30px_rgb(0_0_0/0.35)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+0.9rem)] sm:w-[23rem]"
         >
-          <p className="font-display text-xl leading-tight">{live.reason}</p>
-          <p className="mt-1.5 text-[0.97rem] leading-snug">
+          <p className="title-md">{live.reason}</p>
+          <p className="mt-1.5 text-[0.97rem] leading-snug text-soft">
             This site dresses itself for the date, the season and the weather near you.
             {sky?.near &&
               ` Right now it's ${sky.near.temperature}° and ${describeWeather(sky.near)} where you are.`}
           </p>
-          <p className="mb-2 mt-4 font-bold">See it on another day</p>
+          <p className="mb-2 mt-4 font-medium">See it on another day</p>
           <div className="flex flex-wrap gap-2">
             {ORDER.map((id) => {
               const SceneIcon = ICONS[id];
@@ -112,13 +112,13 @@ export function SeasonButton() {
                   onClick={() => tryScene(id === live.id ? null : id)}
                   className="chip"
                 >
-                  <SceneIcon size={17} strokeWidth={2.5} />
+                  <SceneIcon size={16} />
                   {SCENES[id].name}
                 </button>
               );
             })}
           </div>
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t-[3px] border-ink pt-3">
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-3">
             {trying && on && (
               <button type="button" className="link" onClick={() => tryScene(null)}>
                 Back to today

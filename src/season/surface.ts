@@ -1,11 +1,17 @@
-import { INK, paint, type Piece } from "./paint.ts";
+import { paint, type Piece } from "./paint.ts";
 
 /**
  * A surface things settle on: the bottom of the screen, or the top edge of a
- * card. Snow becomes one smooth drift. Leaves, petals and paper stay as they
- * fell, up to a limit, so the page never fills up.
+ * card. Snow becomes one smooth drift. Leaves and petals stay as they fell, up
+ * to a limit, so the page never fills up.
  */
-export type Settle = "snow" | "pieces" | "water" | "nothing";
+export type Settle = "snow" | "pieces" | "nothing";
+
+/** Snow is white with a thin edge, so it also shows on a white card. */
+export interface SnowColors {
+  snow: string;
+  edge: string;
+}
 
 const COLUMN = 6;
 
@@ -23,7 +29,6 @@ export class Surface {
   private pieces: Piece[] = [];
   private settle: Settle = "nothing";
   private width = 0;
-  private water = 0;
 
   constructor(options: Options) {
     this.options = options;
@@ -33,7 +38,6 @@ export class Surface {
   reset(settle: Settle, width: number, start: number): void {
     this.settle = settle;
     this.pieces = [];
-    this.water = settle === "water" ? 3 : 0;
     this.resize(width);
     if (settle !== "snow") return;
     const { maxHeight } = this.options;
@@ -56,7 +60,7 @@ export class Surface {
   }
 
   heightAt(x: number): number {
-    if (this.settle !== "snow") return this.water;
+    if (this.settle !== "snow") return 0;
     const index = Math.round(x / COLUMN);
     return this.heights[Math.min(this.heights.length - 1, Math.max(0, index))] ?? 0;
   }
@@ -66,10 +70,6 @@ export class Surface {
     if (this.settle === "snow" && (piece.kind === "flake" || piece.kind === "crystal")) {
       this.addSnow(x, piece.size);
       return true;
-    }
-    if (this.settle === "water") {
-      if (this.water < this.options.maxHeight * 0.45) this.water += 0.012;
-      return false;
     }
     if (this.settle === "nothing" || this.pieces.length >= this.options.maxPieces) return false;
     const filled = this.pieces.length / this.options.maxPieces;
@@ -119,63 +119,32 @@ export class Surface {
   }
 
   /** Draws with the surface's base line at y = 0, going up from there. */
-  paint(c: CanvasRenderingContext2D, time: number): void {
-    if (this.settle === "snow") this.paintSnow(c);
-    if (this.settle === "water") this.paintWater(c, time);
+  paint(c: CanvasRenderingContext2D, colors: SnowColors): void {
+    if (this.settle === "snow") this.paintSnow(c, colors);
     for (const piece of this.pieces) paint(c, piece);
   }
 
-  private paintSnow(c: CanvasRenderingContext2D): void {
+  private paintSnow(c: CanvasRenderingContext2D, { snow, edge }: SnowColors): void {
+    const last = this.heights.length - 1;
     const top = (index: number) => {
-      let height = this.heights[index];
-      if (this.options.taper) {
-        const fromEnd = Math.min(index, this.heights.length - 1 - index);
-        height *= Math.min(1, fromEnd / 3.5);
-      }
-      return height;
+      if (!this.options.taper) return this.heights[index];
+      return this.heights[index] * Math.min(1, Math.min(index, last - index) / 4);
     };
-    const trace = (drop: number) => {
-      c.beginPath();
-      c.moveTo(0, -Math.max(0, top(0) - drop));
-      for (let i = 0; i < this.heights.length - 1; i++) {
-        const x = Math.min(this.width, i * COLUMN);
-        const next = Math.min(this.width, (i + 1) * COLUMN);
-        const here = Math.max(0, top(i) - drop);
-        const there = Math.max(0, top(i + 1) - drop);
-        c.quadraticCurveTo(x, -here, (x + next) / 2, -(here + there) / 2);
-      }
-      c.lineTo(this.width, -Math.max(0, top(this.heights.length - 1) - drop));
-    };
-    const fill = (color: string, drop: number) => {
-      trace(drop);
-      c.lineTo(this.width, 2);
-      c.lineTo(0, 2);
-      c.closePath();
-      c.fillStyle = color;
-      c.fill();
-    };
-    fill("#FFFFFF", 0);
-    fill("#DBEAFE", this.options.taper ? 5 : 9);
-    trace(0);
-    c.lineWidth = this.options.taper ? 2.5 : 3;
-    c.strokeStyle = INK;
-    c.lineJoin = "round";
-    c.stroke();
-  }
-
-  private paintWater(c: CanvasRenderingContext2D, time: number): void {
-    if (this.water <= 0) return;
     c.beginPath();
-    c.moveTo(0, 0);
-    for (let x = 0; x <= this.width; x += 12) {
-      c.lineTo(x, -this.water - Math.sin(x * 0.035 + time * 2.1) * 1.6);
+    c.moveTo(0, -top(0));
+    for (let i = 0; i < last; i++) {
+      const x = Math.min(this.width, i * COLUMN);
+      const next = Math.min(this.width, (i + 1) * COLUMN);
+      c.quadraticCurveTo(x, -top(i), (x + next) / 2, -(top(i) + top(i + 1)) / 2);
     }
-    c.lineTo(this.width, 0);
-    c.closePath();
-    c.fillStyle = "#93C5FD";
-    c.fill();
-    c.lineWidth = 2.5;
-    c.strokeStyle = INK;
+    c.lineTo(this.width, -top(last));
+    c.lineWidth = 1.5;
+    c.strokeStyle = edge;
     c.stroke();
+    c.lineTo(this.width, 2);
+    c.lineTo(0, 2);
+    c.closePath();
+    c.fillStyle = snow;
+    c.fill();
   }
 }

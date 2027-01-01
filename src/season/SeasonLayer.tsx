@@ -45,7 +45,7 @@ export function SeasonLayer() {
  * Put this inside a card and things will settle on the card's top edge.
  * The card needs `position: relative`.
  */
-export function Ledge({ border = 4 }: { border?: number }): ReactNode {
+export function Ledge({ border = 1 }: { border?: number }): ReactNode {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export function Ledge({ border = 4 }: { border?: number }): ReactNode {
       ref={canvas}
       aria-hidden
       className="pointer-events-none absolute z-10 max-w-none"
-      style={{ left: -border, bottom: `calc(100% + ${border - 1}px)` }}
+      style={{ left: -border, bottom: `calc(100% + ${border}px)` }}
     />
   );
 }

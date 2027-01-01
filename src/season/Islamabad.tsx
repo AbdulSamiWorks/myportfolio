@@ -1,9 +1,12 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { isDarkMode, whenLookChanges } from "../shared/draw.ts";
 import { isRain, isSnow, type SceneId } from "./scenes.ts";
 import { describeWeather, type Weather } from "./sky.ts";
 import { shownScene, useSeason } from "./store.ts";
 
-const INK = "#0A0A0A";
+/** Every outline in the picture. Darker than the hills, lighter than the text. */
+const LINE = "#51605A";
+const LINE_IN_THE_DARK = "#8C9A96";
 const TIME_ZONE = "Asia/Karachi";
 
 /** Hours since midnight in Islamabad, for example 14.5 at half past two. */
@@ -31,32 +34,40 @@ interface Look {
   far: string;
   near: string;
   ground: string;
-  /** Text on top of the sky. */
+  /** Night there, or dark mode here: light text and light outlines. */
   dark: boolean;
+}
+
+/** In dark mode the day is dimmed too, so the page doesn't end in a bright flash. */
+function dimmedLookAt(hour: number): Look {
+  if (hour >= 5.2 && hour < 7.2) return { sky: "#2C2A2E", far: "#37353C", near: "#302F36", ground: "#2A3430", dark: true };
+  if (hour >= 7.2 && hour < 17) return { sky: "#212B28", far: "#2C3934", near: "#26322E", ground: "#2A3832", dark: true };
+  if (hour >= 17 && hour < 19.4) return { sky: "#302A28", far: "#3B3433", near: "#332E2F", ground: "#2A3430", dark: true };
+  return lookAt(hour, false);
 }
 
 function lookAt(hour: number, grey: boolean): Look {
   if (hour < 5.2 || hour >= 19.4) {
-    return { sky: "#16214D", far: "#2A3A78", near: "#1E2C61", ground: "#14331F", dark: true };
+    return { sky: "#1B2430", far: "#27333F", near: "#222D38", ground: "#1E2A2C", dark: true };
   }
   if (hour < 7.2) {
-    return { sky: "#FFD2B8", far: "#B79CC9", near: "#8D7FB8", ground: "#3E8F57", dark: false };
+    return { sky: "#F6E9E1", far: "#DAD3DA", near: "#C5C6CE", ground: "#C3D2C8", dark: false };
   }
   if (hour >= 17) {
-    return { sky: "#FFB48A", far: "#B07FA8", near: "#80609A", ground: "#357A4B", dark: false };
+    return { sky: "#F7E6D8", far: "#DCCBC8", near: "#C6BEC2", ground: "#C2CFC4", dark: false };
   }
   if (grey) {
-    return { sky: "#C9D5E6", far: "#8FA5B5", near: "#71899B", ground: "#4C9A63", dark: false };
+    return { sky: "#EAEEED", far: "#D3DBD9", near: "#C2CDCA", ground: "#C5D3CA", dark: false };
   }
-  return { sky: "#BFDDFF", far: "#93C9A8", near: "#63B184", ground: "#3FA35F", dark: false };
+  return { sky: "#EBF1EE", far: "#D5E2DA", near: "#C0D3C8", ground: "#B9CFC1", dark: false };
 }
 
 const TREES: Record<"winter" | "spring" | "summer" | "autumn", string[]> = {
-  winter: ["#2F7D4F", "#3B8F5C"],
+  winter: ["#8FAE9E", "#A3BDAF"],
   // Jacaranda season: in April whole streets of Islamabad turn purple.
-  spring: ["#B99BFF", "#CDB6FF", "#3FA35F"],
-  summer: ["#2F9E55", "#47B86C"],
-  autumn: ["#F08A24", "#FACC15", "#D9541E"],
+  spring: ["#C6B5DC", "#D4C7E5", "#9DBBA9"],
+  summer: ["#8DB39E", "#A2C3AF"],
+  autumn: ["#D3A06C", "#DDBA83", "#C08862"],
 };
 
 function treesFor(id: SceneId | undefined, date: Date): string[] {
@@ -89,16 +100,19 @@ export function Islamabad({ children }: { children: ReactNode }) {
   const wet = isRain(code);
   const foggy = code === 45 || code === 48;
   const grey = wet || foggy || isSnow(code) || code === 3;
-  const look = lookAt(hour, grey);
+  const darkMode = useSyncExternalStore(whenLookChanges, isDarkMode);
+  const look = darkMode ? dimmedLookAt(hour) : lookAt(hour, grey);
+  const line = look.dark ? LINE_IN_THE_DARK : LINE;
+  const isNight = hour < 5.2 || hour >= 19.4;
   const snowy = scene?.air === "snow";
   const trees = treesFor(scene?.id, now);
 
   return (
     <div
-      className={`relative overflow-hidden ${look.dark ? "on-ink text-cream" : "text-ink"}`}
+      className={`relative overflow-hidden text-ink ${look.dark ? "night" : ""}`}
       style={{ background: look.sky }}
     >
-      {look.dark && <Stars />}
+      {isNight && <Stars />}
       <div className="relative z-10">{children}</div>
 
       <div className="relative mt-10 h-[15.5rem] sm:h-[18rem] lg:mt-6 lg:h-[21rem]">
@@ -107,6 +121,9 @@ export function Islamabad({ children }: { children: ReactNode }) {
           preserveAspectRatio="xMidYMax slice"
           className="absolute inset-0 h-full w-full overflow-visible"
           role="img"
+          stroke={line}
+          strokeWidth={1.6}
+          strokeLinejoin="round"
           aria-label="Faisal Mosque and the Margalla Hills in Islamabad"
         >
           <SunOrMoon hour={hour} />
@@ -116,32 +133,23 @@ export function Islamabad({ children }: { children: ReactNode }) {
           <path
             d="M-20 250Q90 150 210 186Q300 212 380 148Q470 84 590 140Q660 172 740 128Q860 66 980 136Q1060 182 1150 138Q1270 82 1460 190V380H-20Z"
             fill={look.far}
-            stroke={INK}
-            strokeWidth={4}
           />
           {snowy && (
             <path
               d="M330 184Q350 166 380 148Q470 84 590 140Q560 138 540 152Q520 142 496 158Q474 138 448 158Q420 146 400 168Q372 160 330 184ZM790 102Q880 72 980 136Q952 132 934 146Q914 130 890 146Q868 122 846 132Q822 112 790 102Z"
-              fill="#FFFFFF"
-              stroke={INK}
-              strokeWidth={3}
-              strokeLinejoin="round"
+              fill={look.dark ? "#D9E0E4" : "#FFFFFF"}
             />
           )}
           <path
             d="M-20 300Q120 214 270 246Q400 274 520 226Q700 168 880 232Q1010 276 1140 232Q1290 184 1460 262V380H-20Z"
             fill={look.near}
-            stroke={INK}
-            strokeWidth={4}
           />
 
-          <Mosque lit={look.dark} />
+          <Mosque dark={look.dark} lit={isNight} />
 
           <path
             d="M-20 322Q300 292 720 304Q1140 292 1460 324V380H-20Z"
-            fill={snowy ? "#FFFFFF" : look.ground}
-            stroke={INK}
-            strokeWidth={4}
+            fill={snowy ? (look.dark ? "#D9E0E4" : "#FFFFFF") : look.ground}
           />
           {TREE_SPOTS.map(([x, y, size], index) => (
             <Tree
@@ -163,7 +171,7 @@ export function Islamabad({ children }: { children: ReactNode }) {
           {wet && <RainLines />}
         </svg>
 
-        <p className="absolute bottom-4 left-4 z-10 max-w-[17rem] border-4 border-ink bg-white px-3 py-1.5 font-bold leading-snug text-ink sm:left-6 sm:max-w-none lg:left-8">
+        <p className="absolute bottom-4 left-4 z-10 max-w-[17rem] rounded-lg border border-line bg-surface px-3.5 py-2 text-[0.95rem] font-medium leading-snug text-ink sm:left-6 sm:max-w-none lg:left-8">
           {clock(now)} in Islamabad
           {weather && `, ${weather.temperature}° and ${describeWeather(weather)}`}
         </p>
@@ -178,15 +186,13 @@ function SunOrMoon({ hour }: { hour: number }) {
   const x = 180 + t * 1080;
   const y = 190 - Math.sin(t * Math.PI) * 124;
   return day ? (
-    <circle cx={x} cy={y} r={44} fill="#FACC15" stroke={INK} strokeWidth={4} />
+    <circle cx={x} cy={y} r={34} className="fill-sand" stroke="none" />
   ) : (
     <path
       transform={`translate(${x} ${y})`}
       d="M14 -36A38 38 0 1 0 36 18A31 31 0 0 1 14 -36Z"
-      fill="#FEFFF0"
-      stroke={INK}
-      strokeWidth={4}
-      strokeLinejoin="round"
+      fill="#EDE3C8"
+      stroke="none"
     />
   );
 }
@@ -197,20 +203,17 @@ function Cloud({ x, y, scale }: { x: number; y: number; scale: number }) {
       transform={`translate(${x} ${y}) scale(${scale})`}
       d="M14 44H98Q114 44 114 31Q114 19 100 19Q98 3 76 4Q64 -8 46 0Q34 5 32 16Q12 14 9 29Q7 44 14 44Z"
       fill="#FFFFFF"
-      stroke={INK}
-      strokeWidth={4 / scale}
-      strokeLinejoin="round"
     />
   );
 }
 
 /** Faisal Mosque: a desert tent in concrete, between four pencil minarets. */
-function Mosque({ lit }: { lit: boolean }) {
-  const wall = lit ? "#E4E9FF" : "#FFFFFF";
-  const shade = lit ? "#B8C2EE" : "#DBEAFE";
-  const glass = lit ? "#FACC15" : "#93B4E8";
+function Mosque({ dark, lit }: { dark: boolean; lit: boolean }) {
+  const wall = dark ? "#3E4A48" : "#FFFFFF";
+  const shade = dark ? "#333F3D" : "#EEF2EF";
+  const glass = lit ? "#E9CF94" : dark ? "#4B5A56" : "#DCE6E0";
   return (
-    <g stroke={INK} strokeWidth={4} strokeLinejoin="round">
+    <g strokeLinejoin="round">
       {[-176, 176].map((x) => (
         <Minaret key={x} x={720 + x} base={306} height={232} color={wall} />
       ))}
@@ -219,9 +222,9 @@ function Mosque({ lit }: { lit: boolean }) {
       <path d="M848 262L720 158L790 306H884Z" fill={shade} />
       <path d="M720 158L650 306H790Z" fill={wall} />
       <path d="M720 214L682 306H758Z" fill={glass} />
-      <path d="M720 214V306M701 260V306M739 260V306" strokeWidth={2.5} />
+      <path d="M720 214V306M701 260V306M739 260V306" strokeWidth={1.2} />
       <path d="M720 158V140" />
-      <path d="M727 124A10 10 0 1 0 727 141A8 8 0 1 1 727 124Z" fill="#FACC15" strokeWidth={2.5} />
+      <path d="M727 124A10 10 0 1 0 727 141A8 8 0 1 1 727 124Z" fill="#E6CB95" strokeWidth={1.2} />
       {[-118, 118].map((x) => (
         <Minaret key={x} x={720 + x} base={308} height={258} color={wall} />
       ))}
@@ -274,16 +277,14 @@ function Tree({
   return (
     <g
       transform={`translate(${x} ${y}) scale(${size})`}
-      stroke={INK}
-      strokeWidth={4 / size}
-      strokeLinejoin="round"
+      strokeWidth={1.6 / size}
     >
-      <path d="M-4 0V-18H4V0Z" fill="#8B5E3C" />
+      <path d="M-3 0V-18H3V0Z" fill="#B59E86" />
       {pine ? (
         <>
           <path d="M-25 -12H25L0 -52Z" fill={color} />
           <path d="M-19 -36H19L0 -74Z" fill={color} />
-          <path d="M-9.5 -55L0 -74L9.5 -55Q4 -60 0 -54Q-4 -60 -9.5 -55Z" fill="#FFFFFF" strokeWidth={3 / size} />
+          <path d="M-9.5 -55L0 -74L9.5 -55Q4 -60 0 -54Q-4 -60 -9.5 -55Z" fill="#FFFFFF" strokeWidth={1.2 / size} />
         </>
       ) : (
         <path
@@ -297,7 +298,7 @@ function Tree({
 
 function RainLines() {
   return (
-    <g stroke="#2563EB" strokeWidth={3} strokeLinecap="round" className="rain-lines">
+    <g strokeWidth={1.2} strokeLinecap="round" opacity={0.5} className="rain-lines">
       {Array.from({ length: 64 }, (_, index) => {
         const x = (index * 173) % 1480;
         const y = (index * 97) % 380;
@@ -316,7 +317,7 @@ function Stars() {
           cx={`${(index * 61.8) % 100}%`}
           cy={`${(index * 37.7) % 78}%`}
           r={index % 5 === 0 ? 2.4 : 1.4}
-          fill="#FEFFF0"
+          fill="#EEF1F4"
         />
       ))}
     </svg>
