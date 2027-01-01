@@ -106,10 +106,10 @@ export function LawDesk() {
             <li
               key={passage.where}
               className={`relative rounded-lg border px-3 pb-2.5 pt-2 transition-all duration-500 ${
-                step >= 2 && passage.used ? "border-accent bg-tint" : "border-line"
+                step < 2 ? "border-line" : passage.used ? "border-accent bg-tint" : "border-dashed border-line text-soft"
               }`}
               style={{
-                opacity: step >= 1 ? (step >= 2 && !passage.used ? 0.5 : 1) : 0,
+                opacity: step >= 1 ? 1 : 0,
                 transform: step >= 1 ? "none" : "translateY(8px)",
                 transitionDelay: step === 1 ? `${index * 110}ms` : "0ms",
               }}

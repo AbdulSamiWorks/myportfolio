@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { CERTIFICATES, PROGRAMS } from "../content/certificates.ts";
@@ -19,18 +19,25 @@ import { Timeline } from "../ui/Timeline.tsx";
 import { Tool } from "../ui/Tool.tsx";
 import { PaperSheet } from "../visuals/PaperSheet.tsx";
 
+/** Each <Suspense> is a part that wakes up by itself, so a slow phone never freezes on all of them at once. */
 export default function Home() {
   return (
     <>
       <PageHead page={PAGES.home} />
       <SoftwareHero />
       <Tools />
-      <JobMatch side="software" />
-      <DayJob />
-      <SelectedWork />
-      <Research />
-      <Experience />
-      <Certificates />
+      <Suspense>
+        <JobMatch side="software" />
+      </Suspense>
+      <Suspense>
+        <DayJob />
+        <SelectedWork />
+      </Suspense>
+      <Suspense>
+        <Research />
+        <Experience />
+        <Certificates />
+      </Suspense>
     </>
   );
 }

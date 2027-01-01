@@ -10,8 +10,21 @@ My site, hand-built with React, TypeScript and Tailwind. It has two front doors:
 Whoever comes in through the research door keeps the research CV button on every page. What differs
 between the two is in `src/content/sides.ts`.
 
+## A link for each application
+
+On either page, paste a job post and press **Make a link for this post**. The link opens the site
+with that company's own list at the top: what I can show, where to check it, and what is missing. For
+example `/?for=AI+Engineer+at+Acme&ask=python.rag.kubernetes`.
+
 ## Worth a look in the code
 
+- **A reader for job posts** (`src/match/`). It marks every skill that has proof on this site and
+  picks the fewest places that cover them all. It runs in the browser and sends nothing. The tests
+  hold the traps from real posts: "medical insurance" isn't medical AI, "react quickly" isn't React,
+  and a bachelor's degree doesn't pass for a master's.
+- **Pages that are ready before the code is** (`build/site-files.ts`). The build writes every page
+  out as finished HTML, so a slow phone can read it in under a second and search engines see all of
+  it. Then React takes over the same page.
 - **An app under load** (`src/traffic/`). Shoppers go through a load balancer, three servers, a
   cache and a database. Crash a server, send a rush or turn the cache off. Every request is
   simulated one by one, so the waits on screen are measured.
@@ -41,6 +54,7 @@ in the top bar does the same. It can also stop everything that moves.
 | Papers | `src/content/papers.ts` |
 | Jobs, how I work, skills, degree, hackathons, articles | `src/content/about.ts` |
 | Certificates | `src/content/certificates.ts`, with pictures in `public/certificates/` |
+| The skills a job post can ask for, and their proof | `src/match/skills.ts` |
 | Page titles and link previews | `src/content/pages.ts` |
 | The colours of an event or a season | `src/season/colours.css` |
 | Résumé and research CV | the two PDFs in `public/` |
@@ -60,7 +74,7 @@ npm test
 npm run build
 ```
 
-The tests need Node 22.6 or newer. Vercel deploys every push to `main`. The weather comes from
+The tests need Node 22.6 or newer. GitHub runs them on every push, and Vercel deploys `main`. The weather comes from
 `api/sky.js`, which asks [Open-Meteo](https://open-meteo.com) about the visitor's rough area and
 stores nothing.
 

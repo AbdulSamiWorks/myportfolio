@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Copy, ExternalLink } from "lucide-react";
 import { RESEARCH_TRAINING } from "../content/certificates.ts";
@@ -34,7 +34,9 @@ export default function Research() {
         <h2 className="title-lg mb-7 sm:mb-10">Studies and research work</h2>
         <ResearchTimeline />
       </section>
-      <JobMatch side="research" />
+      <Suspense>
+        <JobMatch side="research" />
+      </Suspense>
       <Training />
     </>
   );

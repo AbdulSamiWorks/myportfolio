@@ -29,7 +29,7 @@ export function Shell() {
           <Outlet />
         </Suspense>
       </main>
-      {!WITHOUT_CLOSING.has(pathname) && <Closing />}
+      <Suspense>{!WITHOUT_CLOSING.has(pathname) && <Closing />}</Suspense>
       <Footer />
       <SeasonLayer />
     </>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useNow } from "./clock.ts";
+import { clockInIslamabad, hourInIslamabad, useNow } from "./clock.ts";
 import { isRain, isSnow, type SceneId } from "./scenes.ts";
 import { describeWeather, type Weather } from "./sky.ts";
 import { shownScene, useSeason } from "./store.ts";
@@ -7,28 +7,7 @@ import { shownScene, useSeason } from "./store.ts";
 /** Every outline in the picture. Darker than the hills, lighter than the text. */
 const LINE = "#47606A";
 const LINE_AT_NIGHT = "#A9B4E0";
-const TIME_ZONE = "Asia/Karachi";
 const NOON = 12;
-
-/** Hours since midnight in Islamabad, for example 14.5 at half past two. */
-export function hourInIslamabad(date: Date): number {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    hour: "numeric",
-    minute: "numeric",
-    hourCycle: "h23",
-    timeZone: TIME_ZONE,
-  }).formatToParts(date);
-  const read = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0);
-  return read("hour") + read("minute") / 60;
-}
-
-function clock(date: Date): string {
-  return new Intl.DateTimeFormat("en", {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: TIME_ZONE,
-  }).format(date);
-}
 
 interface Look {
   /** The top of the sky, and the sky behind the hills. */
@@ -159,7 +138,7 @@ export function Islamabad({ children }: { children: ReactNode }) {
         </svg>
 
         <p className="absolute bottom-3 left-3 z-10 rounded-lg border border-line bg-surface px-3 py-1.5 text-[0.9rem] font-medium leading-snug text-ink sm:bottom-4 sm:left-6 sm:px-3.5 sm:py-2 sm:text-[0.95rem] lg:left-8">
-          {now ? `${clock(now)} in Islamabad` : "Islamabad"}
+          {now ? `${clockInIslamabad(now)} in Islamabad` : "Islamabad"}
           {weather && `, ${weather.temperature}°`}
           {weather && <span className="hidden sm:inline"> and {describeWeather(weather)}</span>}
         </p>
