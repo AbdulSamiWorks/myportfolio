@@ -1,34 +1,30 @@
+/** Every colour is a variable in src/index.css, so light and dark share one set of names. */
+const color = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     fontFamily: {
-      // Dela Gothic One has a real "I", so "AI" never reads as "Al".
-      display: ['"Dela Gothic One"', '"Space Grotesk Variable"', "sans-serif"],
-      sans: ['"Space Grotesk Variable"', "system-ui", "sans-serif"],
+      // Its capital I has small bars, so "AI" never reads as "Al".
+      sans: ['"Schibsted Grotesk Variable"', "system-ui", "sans-serif"],
       urdu: ['"Noto Nastaliq Urdu Subset"', '"Noto Nastaliq Urdu"', "serif"],
     },
     extend: {
       colors: {
-        cream: "#FEFFF0",
-        ink: "#0A0A0A",
-        sun: "#FACC15",
-        cobalt: "#2563EB",
-        sky: "#DBEAFE",
-        leaf: "#B9F2C6",
-        coral: "#FFA48E",
+        page: color("page"),
+        surface: color("surface"),
+        ink: color("ink"),
+        soft: color("soft"),
+        line: color("line"),
+        accent: color("accent"),
+        tint: color("tint"),
+        sand: color("sand"),
+        warn: color("warn"),
       },
-      boxShadow: {
-        block: "6px 6px 0 0 #0A0A0A",
-        "block-sm": "4px 4px 0 0 #0A0A0A",
-        "block-lg": "10px 10px 0 0 #0A0A0A",
-      },
-      maxWidth: {
-        page: "77.5rem",
-      },
-      screens: {
-        xs: "420px",
-      },
+      borderColor: { DEFAULT: color("line") },
+      maxWidth: { page: "74rem" },
+      screens: { xs: "420px" },
     },
   },
   plugins: [],

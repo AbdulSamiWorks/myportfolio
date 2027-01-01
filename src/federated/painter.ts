@@ -1,22 +1,21 @@
 import { HALF_HEIGHT, HALF_WIDTH } from "./eye.ts";
 import { predict, type Weights } from "./network.ts";
 import type { Simulation } from "./simulation.ts";
+import {
+  centre,
+  drawBox,
+  drawDot,
+  font,
+  mix,
+  readLook,
+  smooth,
+  whenLookChanges,
+  type Box,
+  type Look,
+} from "../shared/draw.ts";
 
 /** The hospitals are pretend, so they only carry city names. */
 export const HOSPITALS = ["Lahore", "Karachi", "Multan", "Quetta", "Peshawar"] as const;
-
-const INK = "#0A0A0A";
-const SUN = "#FACC15";
-const COBALT = "#2563EB";
-const SKY = "#DBEAFE";
-const GREY = "#D4D4D4";
-const CLASS_COLORS = [SUN, "#FFFFFF", COBALT, INK];
-const CLASS_RGB = [
-  [250, 204, 21],
-  [255, 255, 255],
-  [37, 99, 235],
-  [10, 10, 10],
-];
 
 /** The picture is drawn in squares: one prediction of the network per square. */
 const COLUMNS = 46;
@@ -27,13 +26,6 @@ const FINE = 3;
 const ENOUGH = 0.945;
 const MOST_ROUNDS = { server: 95, ring: 150 } as const;
 const ROUNDS_AFTER_A_CHANGE = 45;
-
-interface Box {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
 
 export interface Layout {
   width: number;
@@ -106,6 +98,8 @@ export class EyePainter {
   private gaze = { x: 0, y: 0 };
   private glance = { x: 0, y: 0, until: 0 };
   private blinkAt = 0;
+  private look: Look = readLook();
+  private readonly forgetLook: () => void;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -120,7 +114,16 @@ export class EyePainter {
     this.report = report;
     this.tiles.width = COLUMNS;
     this.tiles.height = ROWS;
+    this.forgetLook = whenLookChanges(() => {
+      this.look = readLook();
+      this.draw(performance.now());
+    });
     this.restart();
+  }
+
+  destroy(): void {
+    this.pause();
+    this.forgetLook();
   }
 
   resize(width: number): void {
@@ -139,7 +142,7 @@ export class EyePainter {
     this.done = false;
     this.fine = null;
     this.stopAt = MOST_ROUNDS[this.simulation.topology];
-    this.look();
+    this.see();
     this.shown.set(this.target);
     this.tell();
   }
@@ -199,7 +202,7 @@ export class EyePainter {
 
   private train(): void {
     this.simulation.step();
-    this.look();
+    this.see();
     const together = this.simulation.together();
     if (together >= ENOUGH || this.simulation.round >= this.stopAt) this.finish();
     this.tell(together);
@@ -223,7 +226,7 @@ export class EyePainter {
   }
 
   /** Asks the network what it sees in every square. */
-  private look(): void {
+  private see(): void {
     this.target.set(classesOf(this.simulation.model(), COLUMNS, ROWS));
   }
 
@@ -256,8 +259,9 @@ export class EyePainter {
 
   private drawWires(c: CanvasRenderingContext2D): void {
     const { plugged, topology } = this.simulation;
-    c.strokeStyle = INK;
-    c.lineWidth = 3;
+    c.strokeStyle = this.look.soft;
+    c.globalAlpha = 0.5;
+    c.lineWidth = 1;
     this.layout.nodes.forEach((node, hospital) => {
       const from = centre(node);
       const wires =
@@ -266,7 +270,7 @@ export class EyePainter {
           : plugged[hospital]
             ? [centre(this.layout.nodes[this.simulation.neighbour(hospital, 1)])]
             : [];
-      c.setLineDash(plugged[hospital] ? [] : [3, 9]);
+      c.setLineDash(plugged[hospital] ? [] : [2, 6]);
       for (const to of wires) {
         c.beginPath();
         c.moveTo(from.x, from.y);
@@ -275,23 +279,25 @@ export class EyePainter {
       }
     });
     c.setLineDash([]);
+    c.globalAlpha = 1;
   }
 
-  /** Small squares on the wires: weights going in, the shared model coming back. */
+  /** Dots on the wires: weights going in, the shared model coming back. */
   private drawMessages(c: CanvasRenderingContext2D): void {
     const t = this.progress;
     const inward = smooth((t - 0.14) / 0.38);
     const outward = smooth((t - 0.58) / 0.38);
+    const { ink, accent } = this.look;
     for (const hospital of this.simulation.online()) {
       const from = centre(this.layout.nodes[hospital]);
       if (this.simulation.topology === "server") {
         const to = centre(this.layout.eye);
-        if (t > 0.14 && t < 0.52) drawMessage(c, mix(from, to, inward), SUN);
-        if (t > 0.58 && t < 0.96) drawMessage(c, mix(to, from, outward), COBALT);
+        if (t > 0.14 && t < 0.52) drawDot(c, mix(from, to, inward), ink);
+        if (t > 0.58 && t < 0.96) drawDot(c, mix(to, from, outward), accent);
       } else {
         for (const direction of [1, -1] as const) {
           const to = centre(this.layout.nodes[this.simulation.neighbour(hospital, direction)]);
-          if (t > 0.14 && t < 0.52) drawMessage(c, mix(from, to, inward), SUN);
+          if (t > 0.14 && t < 0.52) drawDot(c, mix(from, to, inward), ink);
         }
       }
     }
@@ -300,14 +306,16 @@ export class EyePainter {
   private drawEye(c: CanvasRenderingContext2D, now: number): void {
     const { eye } = this.layout;
     this.paintTiles(now);
-    c.fillStyle = INK;
-    c.fillRect(eye.x + 3, eye.y + 3, eye.width + 9, eye.height + 9);
-    c.fillRect(eye.x - 4, eye.y - 4, eye.width + 8, eye.height + 8);
+    c.save();
+    c.beginPath();
+    c.roundRect(eye.x, eye.y, eye.width, eye.height, 10);
+    c.clip();
     c.imageSmoothingEnabled = false;
     c.drawImage(this.tiles, eye.x, eye.y, eye.width, eye.height);
 
     // Thin gaps between the squares, so you can see it is made of predictions.
-    c.strokeStyle = "rgba(10, 10, 10, 0.13)";
+    c.strokeStyle = this.look.surface;
+    c.globalAlpha = 0.28;
     c.lineWidth = 1;
     c.beginPath();
     for (let column = 1; column < COLUMNS; column++) {
@@ -321,25 +329,32 @@ export class EyePainter {
       c.lineTo(eye.x + eye.width, y);
     }
     c.stroke();
+    c.restore();
 
     const label =
       this.simulation.topology === "server"
         ? "The shared model"
         : `${HOSPITALS[this.simulation.online()[0] ?? 0]}'s own copy`;
-    c.font = `700 ${this.layout.width < 440 ? 12 : 14}px "Space Grotesk Variable", sans-serif`;
+    c.font = font(this.layout.width < 440 ? 12 : 13);
     c.textAlign = "center";
     c.textBaseline = "alphabetic";
     const x = eye.x + eye.width / 2;
     const textWidth = c.measureText(label).width;
-    c.fillStyle = "#FFFFFF";
-    c.fillRect(x - textWidth / 2 - 6, eye.y - 25, textWidth + 12, 20);
-    c.fillStyle = INK;
+    c.fillStyle = this.look.surface;
+    c.fillRect(x - textWidth / 2 - 6, eye.y - 24, textWidth + 12, 20);
+    c.fillStyle = this.look.soft;
     c.fillText(label, x, eye.y - 10);
+  }
+
+  private classColors(): string[] {
+    const { look } = this;
+    return [look["eye-skin"], look["eye-white"], look["eye-iris"], look["eye-pupil"]];
   }
 
   private paintTiles(now: number): void {
     const context = this.tiles.getContext("2d")!;
     const image = context.createImageData(COLUMNS, ROWS);
+    const colors = this.classColors().map((color) => color.match(/\d+/g)!.map(Number));
     const awake = this.done && this.fine !== null && !this.still;
     const openness = awake ? this.openness(now) : 1;
     if (awake) this.moveGaze(now);
@@ -351,7 +366,7 @@ export class EyePainter {
         } else if (this.shown[cell] !== this.target[cell] && Math.random() < 0.2) {
           this.shown[cell] = this.target[cell];
         }
-        const [r, g, b] = CLASS_RGB[this.shown[cell]];
+        const [r, g, b] = colors[this.shown[cell]];
         const at = cell * 4;
         image.data[at] = r;
         image.data[at + 1] = g;
@@ -416,27 +431,25 @@ export class EyePainter {
   private drawHospital(c: CanvasRenderingContext2D, hospital: number): void {
     const box = this.layout.nodes[hospital];
     const on = this.simulation.plugged[hospital];
-    const title = this.layout.width < 440 ? 20 : 24;
+    const small = this.layout.width < 440;
+    const title = small ? 20 : 24;
     const busy = on && !this.done && this.progress < 0.18;
+    const { surface, page, ink, soft, line, accent } = this.look;
 
-    c.fillStyle = INK;
-    c.fillRect(box.x, box.y, box.width, box.height);
-    c.fillStyle = on ? (busy ? SUN : "#FFFFFF") : GREY;
-    c.fillRect(box.x + 3, box.y + 3, box.width - 6, title - 4);
-    c.fillStyle = on ? SKY : GREY;
-    c.fillRect(box.x + 3, box.y + title + 1, box.width - 6, box.height - title - 4);
-
-    c.fillStyle = INK;
-    c.font = `700 ${title === 20 ? 12 : 14}px "Space Grotesk Variable", sans-serif`;
+    c.setLineDash(on ? [] : [4, 4]);
+    drawBox(c, box, 8, on ? surface : page, busy ? accent : line);
+    c.setLineDash([]);
+    c.fillStyle = on ? ink : soft;
+    c.font = font(small ? 12 : 13);
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.fillText(HOSPITALS[hospital], box.x + box.width / 2, box.y + title / 2 + 1);
+    c.fillText(HOSPITALS[hospital], box.x + box.width / 2, box.y + title / 2 + 2);
 
-    const room = { width: box.width - 12, height: box.height - title - 10 };
+    const room = { width: box.width - 10, height: box.height - title - 6 };
     const scale = Math.min(room.width / (2 * HALF_WIDTH), room.height / (2 * HALF_HEIGHT));
-    const middle = { x: box.x + box.width / 2, y: box.y + title + 1 + (box.height - title - 4) / 2 };
+    const middle = { x: box.x + box.width / 2, y: box.y + title + (box.height - title - 4) / 2 };
     if (!on) {
-      c.font = `700 ${title === 20 ? 11 : 12}px "Space Grotesk Variable", sans-serif`;
+      c.font = font(small ? 11 : 12, 400);
       c.fillText("unplugged", middle.x, middle.y);
       return;
     }
@@ -453,18 +466,20 @@ export class EyePainter {
     c.closePath();
     c.moveTo(middle.x + 0.37 * scale, middle.y);
     c.arc(middle.x, middle.y, 0.37 * scale, 0, Math.PI * 2);
-    c.lineWidth = 1.5;
-    c.strokeStyle = "rgba(10, 10, 10, 0.28)";
+    c.lineWidth = 1;
+    c.strokeStyle = line;
     c.stroke();
 
-    const radius = title === 20 ? 1.7 : 2.1;
+    const colors = this.classColors();
     for (const record of this.simulation.records[hospital]) {
       c.beginPath();
-      c.arc(middle.x + record.x * scale, middle.y + record.y * scale, radius, 0, Math.PI * 2);
-      c.fillStyle = CLASS_COLORS[record.label];
+      c.arc(middle.x + record.x * scale, middle.y + record.y * scale, small ? 1.5 : 1.8, 0, Math.PI * 2);
+      c.fillStyle = colors[record.label];
       c.fill();
-      c.lineWidth = 0.9;
-      c.strokeStyle = INK;
+      if (record.label > 1) continue;
+      // Pale points need an edge to be seen on a white card.
+      c.lineWidth = 0.7;
+      c.strokeStyle = soft;
       c.stroke();
     }
   }
@@ -488,24 +503,4 @@ function classesOf(weights: Weights, columns: number, rows: number): Uint8Array 
     }
   }
   return classes;
-}
-
-function drawMessage(c: CanvasRenderingContext2D, at: { x: number; y: number }, color: string): void {
-  c.fillStyle = INK;
-  c.fillRect(at.x - 7, at.y - 7, 14, 14);
-  c.fillStyle = color;
-  c.fillRect(at.x - 4.5, at.y - 4.5, 9, 9);
-}
-
-function centre(box: Box): { x: number; y: number } {
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
-function mix(from: { x: number; y: number }, to: { x: number; y: number }, t: number) {
-  return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
-}
-
-function smooth(t: number): number {
-  const clamped = Math.min(1, Math.max(0, t));
-  return clamped * clamped * (3 - 2 * clamped);
 }

@@ -1,5 +1,5 @@
 import type { Sample } from "./network.ts";
-import { seededRandom } from "./network.ts";
+import { seededRandom } from "../shared/random.ts";
 
 /**
  * The picture the hospitals learn together: an eye, in the colours of the site.

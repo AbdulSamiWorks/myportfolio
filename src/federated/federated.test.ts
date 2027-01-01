@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createHospitalRecords, createTestRecords, HOSPITAL_COUNT, sliceOf } from "./eye.ts";
-import { average, createWeights, seededRandom, WEIGHT_COUNT } from "./network.ts";
+import { average, createWeights, WEIGHT_COUNT } from "./network.ts";
+import { seededRandom } from "../shared/random.ts";
 import { Simulation } from "./simulation.ts";
 
 function train(simulation: Simulation, rounds: number): Simulation {

@@ -2,8 +2,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 import { PAPERS, doiUrl } from "../src/content/papers.ts";
-import { PAGES, type PageInfo } from "../src/content/pages.ts";
+import { MAIN_PICTURE, PAGES, type PageInfo } from "../src/content/pages.ts";
 import { PROJECTS } from "../src/content/work.ts";
+import { SIDES } from "../src/content/sides.ts";
 import { SITE, SOCIALS } from "../src/content/site.ts";
 
 const PAGE_LIST: PageInfo[] = Object.values(PAGES);
@@ -63,13 +64,18 @@ function fillPage(html: string, page: PageInfo): string {
     .replaceAll("%TITLE%", escapeHtml(page.title))
     .replaceAll("%DESCRIPTION%", escapeHtml(page.description))
     .replaceAll("%PAGE_URL%", pageUrl(page))
+    .replaceAll("%PICTURE%", `${SITE.url}${MAIN_PICTURE.src}`)
+    .replaceAll("%PICTURE_ALT%", escapeHtml(MAIN_PICTURE.alt))
     .replaceAll("%SITE_URL%", SITE.url)
     .replace("%STRUCTURED_DATA%", JSON.stringify(structuredData(), null, 2));
 }
 
 /** Turns the finished home page into the page for another address. */
 function swapPage(homeHtml: string, page: PageInfo): string {
+  const picture = page.picture ?? MAIN_PICTURE;
   return homeHtml
+    .replaceAll(`${SITE.url}${MAIN_PICTURE.src}`, `${SITE.url}${picture.src}`)
+    .replaceAll(escapeHtml(MAIN_PICTURE.alt), escapeHtml(picture.alt))
     .replaceAll(escapeHtml(PAGES.home.title), escapeHtml(page.title))
     .replaceAll(escapeHtml(PAGES.home.description), escapeHtml(page.description))
     .replace(`rel="canonical" href="${pageUrl(PAGES.home)}"`, `rel="canonical" href="${pageUrl(page)}"`)
@@ -162,5 +168,6 @@ ${pages}
 - GitHub: ${SOCIALS.github}
 - LinkedIn: ${SOCIALS.linkedin}
 - Résumé: ${SITE.url}${SITE.resume}
+- Research CV: ${SITE.url}${SIDES.research.cv.href}
 `;
 }

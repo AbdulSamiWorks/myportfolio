@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw, Server, ServerOff } from "lucide-react";
 import { Ledge } from "../season/SeasonLayer.tsx";
+import { Meter } from "../ui/Meter.tsx";
 import { WEIGHT_COUNT } from "./network.ts";
 import { EyePainter, HOSPITALS, layoutFor, type Progress } from "./painter.ts";
 import { Simulation, type Topology } from "./simulation.ts";
@@ -43,7 +44,7 @@ export function FederatedEye() {
     return () => {
       size.disconnect();
       sight.disconnect();
-      eye.pause();
+      eye.destroy();
     };
   }, []);
 
@@ -69,20 +70,22 @@ export function FederatedEye() {
   return (
     <section
       aria-label="Live demo: five pretend hospitals train one model together"
-      className="relative border-4 border-ink bg-white shadow-block-lg"
+      className="panel relative shadow-[0_40px_90px_-60px_rgb(0_0_0/0.45)]"
     >
-      <Ledge />
-      <div className="border-b-4 border-ink px-4 pb-3 pt-3.5 sm:px-5">
-        <h2 className="font-display text-[1.15rem] leading-tight sm:text-[1.3rem]">
+      <div className="pointer-events-none absolute inset-x-3 top-0 h-0">
+        <Ledge border={0} />
+      </div>
+      <div className="px-5 pb-1 pt-5 sm:px-6">
+        <h2 className="title-md">
           Training live in your browser
         </h2>
-        <p className="mt-1 text-[0.97rem] leading-snug">
+        <p className="mt-1.5 text-[0.97rem] leading-snug text-soft">
           Each pretend hospital holds one slice of an eye. They share what they learned, never the
           records.
         </p>
       </div>
 
-      <div ref={holder} className="relative mx-2 my-2 sm:mx-3">
+      <div ref={holder} className="relative mx-3 my-4 sm:mx-6">
         <canvas
           ref={canvas}
           className="block w-full"
@@ -104,9 +107,9 @@ export function FederatedEye() {
         ))}
       </div>
 
-      <div className="border-t-4 border-ink px-4 py-4 sm:px-5">
-        <Score label="All five together" value={progress.together} color="#2563EB" />
-        <Score label="Best hospital alone" value={progress.alone} color="#FFA48E" />
+      <div className="border-t border-line px-5 pb-5 pt-4 sm:px-6">
+        <Meter label="All five together" share={progress.together} value={percent(progress.together)} />
+        <Meter label="Best hospital alone" share={progress.alone} value={percent(progress.alone)} quiet />
         <p className="mt-3 text-[0.97rem] leading-snug" aria-live="polite">
           {out.length > 0
             ? `${list(out)} ${out.length === 1 ? "is" : "are"} unplugged. The rest carry on.`
@@ -128,27 +131,12 @@ export function FederatedEye() {
             Start again
           </button>
         </div>
-        <p className="mt-3 text-[0.85rem] leading-snug text-ink/75">
+        <p className="mt-3 text-[0.88rem] leading-snug text-soft">
           A real {WEIGHT_COUNT}-weight network on made-up points. It shows the idea behind my
           papers, not their results.
         </p>
       </div>
     </section>
-  );
-}
-
-function Score({ label, value, color }: { label: string; value: number; color: string }) {
-  return (
-    <div className="mb-2 grid grid-cols-[9.2rem_1fr_3rem] items-center gap-2 text-[0.95rem] font-bold sm:grid-cols-[10.5rem_1fr_3.2rem]">
-      <span>{label}</span>
-      <span className="h-5 border-[3px] border-ink bg-white" aria-hidden>
-        <span
-          className="block h-full origin-left transition-transform duration-300 ease-out"
-          style={{ background: color, transform: `scaleX(${value})` }}
-        />
-      </span>
-      <span className="text-right tabular-nums">{percent(value)}</span>
-    </div>
   );
 }
 

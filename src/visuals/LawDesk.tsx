@@ -84,8 +84,8 @@ export function LawDesk() {
   }, [seen, chosen]);
 
   return (
-    <div ref={holder} className="sheet flex h-full flex-col">
-      <div className="flex flex-wrap gap-2 border-b-4 border-ink p-3 sm:p-4">
+    <div ref={holder} className="panel overflow-hidden">
+      <div className="flex flex-wrap gap-2 border-b border-line p-4 sm:p-5">
         {CASES.map((item, index) => (
           <button
             key={item.id}
@@ -99,25 +99,26 @@ export function LawDesk() {
         ))}
       </div>
 
-      <div className="flex-1 p-3 sm:p-4">
-        <p className="mb-2 text-[0.95rem] font-bold">The four closest passages in the law</p>
+      <div className="p-4 sm:p-5">
+        <p className="mb-2.5 text-[0.95rem] text-soft">The four closest passages in the law</p>
         <ul className="grid grid-cols-2 gap-2 xs:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
           {current.passages.map((passage, index) => (
             <li
               key={passage.where}
-              className="relative border-[3px] border-ink px-2.5 pb-2.5 pt-2 transition-all duration-500"
+              className={`relative rounded-lg border px-3 pb-2.5 pt-2 transition-all duration-500 ${
+                step >= 2 && passage.used ? "border-accent bg-tint" : "border-line"
+              }`}
               style={{
-                background: step >= 2 && passage.used ? "#FACC15" : "#FFFFFF",
                 opacity: step >= 1 ? (step >= 2 && !passage.used ? 0.5 : 1) : 0,
-                transform: step >= 1 ? "none" : "translateY(14px) rotate(-3deg)",
+                transform: step >= 1 ? "none" : "translateY(8px)",
                 transitionDelay: step === 1 ? `${index * 110}ms` : "0ms",
               }}
             >
-              <span className="block text-[0.82rem] font-bold leading-tight">{passage.where}</span>
-              <span className="mt-1 block text-[0.82rem] leading-tight">{passage.about}</span>
+              <span className="block text-[0.84rem] font-medium leading-tight">{passage.where}</span>
+              <span className="mt-1 block text-[0.84rem] leading-tight text-soft">{passage.about}</span>
               {step >= 2 && passage.used && (
-                <span className="absolute -right-2.5 -top-2.5 flex h-6 w-6 items-center justify-center rounded-full border-[3px] border-ink bg-leaf">
-                  <Check size={13} strokeWidth={4} />
+                <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-page">
+                  <Check size={12} strokeWidth={3} />
                 </span>
               )}
             </li>
@@ -125,22 +126,22 @@ export function LawDesk() {
         </ul>
 
         <div
-          className="mt-4 border-4 border-ink bg-leaf p-3.5 transition-all duration-500 sm:p-4"
-          style={{ opacity: step >= 3 ? 1 : 0, transform: step >= 3 ? "none" : "translateY(10px)" }}
+          className="mt-4 rounded-xl bg-tint p-4 transition-all duration-500 sm:p-5"
+          style={{ opacity: step >= 3 ? 1 : 0, transform: step >= 3 ? "none" : "translateY(6px)" }}
         >
           <div lang={language} dir={language === "ur" ? "rtl" : "ltr"}>
             <p
               className={
                 language === "ur"
                   ? "font-urdu text-[1.12rem] leading-[2.35]"
-                  : "text-[1.05rem] font-medium leading-snug"
+                  : "text-[1.06rem] leading-relaxed"
               }
             >
               {current.answer[language]}
             </p>
             <p
-              className={`mt-3 inline-block border-[3px] border-ink bg-white px-2.5 ${
-                language === "ur" ? "font-urdu py-0.5 leading-[2.2]" : "py-1 text-[0.9rem] font-bold leading-tight"
+              className={`mt-3 inline-block rounded-lg border border-line bg-surface px-3 ${
+                language === "ur" ? "font-urdu py-0.5 leading-[2.2]" : "py-1.5 text-[0.9rem] font-medium leading-tight"
               }`}
             >
               {current.source[language]}
@@ -166,7 +167,7 @@ export function LawDesk() {
             </button>
           </div>
         </div>
-        <p className="mt-3 text-[0.85rem] leading-snug text-ink/75">
+        <p className="mt-3.5 text-[0.88rem] leading-snug text-soft">
           Real test questions, with answers written for this page. Not legal advice.
         </p>
       </div>

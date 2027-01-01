@@ -3,13 +3,13 @@ import {
   average,
   createOptimizer,
   createWeights,
-  seededRandom,
   trainLocally,
   type Optimizer,
   type Sample,
   type Weights,
 } from "./network.ts";
 import { createHospitalRecords, createTestRecords, HOSPITAL_COUNT } from "./eye.ts";
+import { seededRandom } from "../shared/random.ts";
 
 /**
  * Federated learning, for real, on five pretend hospitals.
