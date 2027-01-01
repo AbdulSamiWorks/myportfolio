@@ -6,35 +6,45 @@ import { EyeCase } from "../visuals/EyeCase.tsx";
 import { LawDesk } from "../visuals/LawDesk.tsx";
 import { LayerLab } from "../visuals/LayerLab.tsx";
 
-const VISUALS: Record<Project["id"], () => JSX.Element> = {
-  "pak-law-ai": LawDesk,
-  "text-to-design": LayerLab,
-  "eye-disease": EyeCase,
-  "exam-room": ExamPhones,
+/** Something to try, and the soft colour it stands on. */
+const VISUALS: Record<Project["id"], [visual: () => JSX.Element, block: string]> = {
+  "pak-law-ai": [LawDesk, "bg-tint"],
+  "text-to-design": [LayerLab, "bg-two"],
+  "eye-disease": [EyeCase, "bg-two"],
+  "exam-room": [ExamPhones, "bg-three"],
 };
 
-/** A project: what it is, the hard part, the proof, and something to try. */
+/**
+ * A project: what it is, something to try, the hard part and the proof. On a
+ * phone the picture comes right after the summary. On a wide screen it keeps its
+ * own column and comes along, because the text can be long.
+ */
 export function ProjectCard({ project, full = false }: { project: Project; full?: boolean }) {
-  const Visual = VISUALS[project.id];
+  const [Visual, block] = VISUALS[project.id];
   const Title = full ? "h2" : "h3";
   return (
     <article
       id={project.id}
-      className="grid gap-x-14 gap-y-8 border-t border-line pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:gap-x-20"
+      className="grid gap-x-14 gap-y-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr] xl:gap-x-20"
     >
       <div>
         <Title className="title-lg">{project.name}</Title>
         <p className="mt-3 text-[1.14rem] leading-relaxed">{project.summary}</p>
-
         <ul className="mt-5 flex flex-wrap gap-x-2 gap-y-2">
           {project.proof.map((fact) => (
-            <li key={fact} className="rounded-lg bg-tint px-2.5 py-1 text-[0.95rem] font-medium leading-snug text-accent">
+            <li key={fact} className={`rounded-lg px-2.5 py-1 text-[0.95rem] font-medium leading-snug ${block}`}>
               {fact}
             </li>
           ))}
         </ul>
+      </div>
 
-        <dl className="mt-7 space-y-5">
+      <div className={`self-start rounded-3xl p-2.5 sm:p-6 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1 ${block}`}>
+        <Visual />
+      </div>
+
+      <div>
+        <dl className="space-y-5">
           {project.decisions.map(({ problem, decision }) => (
             <div key={problem}>
               <dt className="font-semibold leading-snug">{problem}</dt>
@@ -73,10 +83,6 @@ export function ProjectCard({ project, full = false }: { project: Project; full?
             </Link>
           )}
         </div>
-      </div>
-      {/* The text can be long, so the picture keeps its own height and comes along. */}
-      <div className="self-start lg:sticky lg:top-28">
-        <Visual />
       </div>
     </article>
   );

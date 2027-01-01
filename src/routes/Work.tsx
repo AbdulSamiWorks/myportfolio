@@ -36,7 +36,7 @@ export default function Work() {
           {SMALL_PROJECTS.map(({ name, what, stack, link }) => (
             <li
               key={name}
-              className="grid gap-x-8 gap-y-1 border-b border-line py-4 md:grid-cols-[14rem_1fr_16rem_6.5rem] md:items-baseline"
+              className="grid gap-x-8 gap-y-1 border-b border-line py-4 lg:grid-cols-[14rem_1fr_16rem_6.5rem] lg:items-baseline"
             >
               <h3 className="font-semibold">{name}</h3>
               <p className="leading-snug">{what}</p>
@@ -46,7 +46,7 @@ export default function Work() {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="link inline-flex items-center gap-1.5 md:justify-self-end"
+                  className="link inline-flex items-center gap-1.5 justify-self-start lg:justify-self-end"
                 >
                   {link.label}
                   <ExternalLink size={15} />
