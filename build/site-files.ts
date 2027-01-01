@@ -10,6 +10,8 @@ import { MAIN_PICTURE, NOT_FOUND, PAGES, type PageInfo } from "../src/content/pa
 import { PROJECTS } from "../src/content/work.ts";
 import { SIDES } from "../src/content/sides.ts";
 import { SITE, SOCIALS } from "../src/content/site.ts";
+import { PLACES, type Place, type PlaceId } from "../src/match/places.ts";
+import { SKILLS } from "../src/match/skills.ts";
 
 const PAGE_LIST: PageInfo[] = Object.values(PAGES);
 
@@ -243,6 +245,16 @@ function llms(): string {
     (paper) =>
       `- "${paper.title}", ${paper.journal}, ${paper.year}. First author. ${paper.finding} ${doiUrl(paper)}`,
   ).join("\n");
+  const skills = (Object.entries(PLACES) as [PlaceId, Place][])
+    .map(([id, { title, fact, href }]) => {
+      const shown = SKILLS.flatMap(({ name, proof }) => {
+        const detail = proof?.[id];
+        return detail === undefined ? [] : [detail ? `${name} (${detail})` : name];
+      });
+      const address = href.startsWith("http") ? href : `${SITE.url}${href}`;
+      return `- [${title}](${address}), ${fact}: ${shown.join(", ")}`;
+    })
+    .join("\n");
   const pages = PAGE_LIST.map((page) => `- [${page.title}](${pageUrl(page)}): ${page.description}`).join(
     "\n",
   );
@@ -255,6 +267,9 @@ ${projects}
 
 ## Papers
 ${papers}
+
+## Skills, and where to check each one
+${skills}
 
 ## Pages
 ${pages}

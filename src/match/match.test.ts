@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findSkills, fromAddress, inWords, readPost, roleIn, tidyName, toAddress, whereToLook } from "./match.ts";
+import { findSkills, fromAddress, inWords, isUsed, readPost, roleIn, tidyName, toAddress, whereToLook } from "./match.ts";
 import { PLACES } from "./places.ts";
 import { SAMPLES } from "./samples.ts";
 import { SKILLS } from "./skills.ts";
@@ -119,6 +119,11 @@ test("a skill he has used is not listed again as only learned", () => {
   const places = whereToLook(readPost("machine learning and statistics").answer.have);
   const courses = places.find(({ id }) => id === "courses");
   assert.deepEqual(courses?.skills.map(({ name }) => name), ["Statistics"]);
+});
+
+test("knows what he has used from what he has only learned", () => {
+  const { answer } = readPost("React, AWS and Docker");
+  assert.deepEqual(answer.have.filter(isUsed).map(({ name }) => name), ["React"]);
 });
 
 test("a link carries the same answer", () => {

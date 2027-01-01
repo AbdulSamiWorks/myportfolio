@@ -22,7 +22,7 @@ const ACCOUNTS = [
 ];
 
 export function Footer() {
-  const { role } = useSide();
+  const { role, home } = useSide();
   return (
     <footer className="border-t border-line bg-surface">
       <div className="wrap flex flex-col gap-7 pb-14 pt-10 md:flex-row md:items-start md:justify-between">
@@ -40,6 +40,11 @@ export function Footer() {
               </Link>
             </li>
           ))}
+          <li>
+            <Link to={`${home}#match`} className="font-medium text-soft transition-colors hover:text-accent">
+              Check a job post
+            </Link>
+          </li>
         </ul>
         <ul className="-ml-3 flex md:-mr-3 md:ml-0">
           {ACCOUNTS.map(({ href, label, Icon }) => (

@@ -84,6 +84,11 @@ function answerFor(skills: Skill[], years: number | null): Answer {
   };
 }
 
+/** True when he has used it in something on this site, not only learned it. */
+export function isUsed({ proof = {} }: Skill): boolean {
+  return (Object.keys(proof) as PlaceId[]).some((id) => !(PLACES[id] as Place).weak);
+}
+
 export interface Proof {
   id: PlaceId;
   place: Place;

@@ -1,5 +1,7 @@
 # Abdul Sami's portfolio
 
+[![Check](https://github.com/AbdulSamiWorks/myportfolio/actions/workflows/check.yml/badge.svg)](https://github.com/AbdulSamiWorks/myportfolio/actions/workflows/check.yml)
+
 My site, hand-built with React, TypeScript and Tailwind. It has two front doors:
 
 | Link | For | Opens with |

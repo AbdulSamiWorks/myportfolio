@@ -4,7 +4,7 @@ import { ArrowRight, Check, ExternalLink, FileText, Link2, Mail, PenLine } from 
 import { SIDES, type Side } from "../content/sides.ts";
 import { SITE } from "../content/site.ts";
 import { useSeen } from "../ui/useSeen.ts";
-import { inWords, readPost, roleIn, toAddress, whereToLook, YEARS, type Answer, type Mark, type Proof } from "./match.ts";
+import { inWords, isUsed, readPost, roleIn, toAddress, whereToLook, YEARS, type Answer, type Mark, type Proof } from "./match.ts";
 import { SAMPLES } from "./samples.ts";
 import { useRequest } from "./useRequest.ts";
 
@@ -28,7 +28,7 @@ export function JobMatch({ side }: { side: Side }) {
         <>
           <h2 className="title-lg">For {request.name || "your post"}</h2>
           <p className="mb-7 mt-3 max-w-2xl text-lg text-soft sm:mb-9">
-            {coverage(request.answer, "you asked for")} Start with the first one.
+            {coverage(request.answer, "you asked for")} {howSure(request.answer)}
           </p>
           <Proofs answer={request.answer} wide />
           <div className="mt-7 flex flex-wrap gap-2.5">
@@ -172,6 +172,7 @@ function Checker({ side, startEmpty }: { side: Side; startEmpty: boolean }) {
             <h3 className="title-md" aria-live="polite">
               {coverage(answer)}
             </h3>
+            {answer.have.length > 0 && <p className="mt-1 text-soft">{howSure(answer)}</p>}
             <Proofs answer={answer} />
             {!isSample && answer.have.length > 0 && (
               <div className="mt-6 flex flex-wrap gap-2.5">
@@ -211,6 +212,15 @@ function coverage({ have, gaps }: Answer, asked = "it asks for"): string {
   if (gaps.length === 0) return all === 1 ? `I cover the one skill ${asked}.` : `I cover all ${all} skills ${asked}.`;
   const honest = have.length / all < 0.35 ? " It may not be the right job for me." : "";
   return `I cover ${have.length} of the ${all} skills ${asked}.${honest}`;
+}
+
+/** Building something and taking a course are not the same, so the number says which is which. */
+function howSure({ have }: Answer): string {
+  const used = have.filter(isUsed).length;
+  const learned = have.length - used;
+  if (learned === 0) return have.length === 1 ? "You can check it in my work." : "You can check all of them in my work.";
+  if (used === 0) return "From my résumé and courses, not from work on this site.";
+  return `You can check ${used} in my work. ${learned} ${learned === 1 ? "is" : "are"} from my résumé or courses.`;
 }
 
 function Proofs({ answer, wide = false }: { answer: Answer; wide?: boolean }) {
