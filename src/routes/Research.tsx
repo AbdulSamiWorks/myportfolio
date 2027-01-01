@@ -7,6 +7,7 @@ import { PAPERS, bibtex, doiUrl, type Paper } from "../content/papers.ts";
 import { SIDES } from "../content/sides.ts";
 import { SITE } from "../content/site.ts";
 import { FederatedEye } from "../federated/FederatedEye.tsx";
+import { JobMatch } from "../match/JobMatch.tsx";
 import { CertificateCard, CertificateViewer } from "../ui/CertificateCard.tsx";
 import { Hero } from "../ui/Hero.tsx";
 import { PageHead } from "../ui/PageHead.tsx";
@@ -33,6 +34,7 @@ export default function Research() {
         <h2 className="title-lg mb-7 sm:mb-10">Studies and research work</h2>
         <ResearchTimeline />
       </section>
+      <JobMatch side="research" />
       <Training />
     </>
   );
@@ -44,6 +46,7 @@ function ResearchHero() {
       about={`AI researcher and software engineer, ${SITE.city}`}
       title="I study how AI can learn from data it never sees."
       cv={SIDES.research.cv}
+      hiring={{ question: "Have an open position?", label: "Check me against it" }}
       other={{
         question: "Hiring for software or AI?",
         label: "See my software side",

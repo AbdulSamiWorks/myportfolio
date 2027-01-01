@@ -7,6 +7,7 @@ import { PAPERS, doiUrl } from "../content/papers.ts";
 import { SIDES } from "../content/sides.ts";
 import { SITE } from "../content/site.ts";
 import { PROJECTS } from "../content/work.ts";
+import { JobMatch } from "../match/JobMatch.tsx";
 import { BusyShop } from "../traffic/BusyShop.tsx";
 import { CertificateCard, CertificateViewer } from "../ui/CertificateCard.tsx";
 import { Hero } from "../ui/Hero.tsx";
@@ -24,6 +25,7 @@ export default function Home() {
       <PageHead page={PAGES.home} />
       <SoftwareHero />
       <Tools />
+      <JobMatch side="software" />
       <DayJob />
       <SelectedWork />
       <Research />
@@ -39,6 +41,7 @@ function SoftwareHero() {
       about={`Software and AI engineer at ${SITE.employer}, ${SITE.city}`}
       title="I build AI that reads law and draws designs, and software that stays up."
       cv={SIDES.software.cv}
+      hiring={{ question: "Hiring?", label: "Check me against your job post" }}
       other={{
         question: "Here for the research?",
         label: "See my research side",

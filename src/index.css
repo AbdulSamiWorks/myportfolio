@@ -187,6 +187,10 @@
   .btn-plain {
     @apply btn border-line bg-surface text-ink hover:border-ink/40;
   }
+  .btn:disabled,
+  .btn-main:disabled {
+    @apply pointer-events-none opacity-50;
+  }
 
   /* Small controls inside the demos. */
   .chip {
@@ -315,6 +319,36 @@
   to {
     transform: translateY(380px);
   }
+}
+
+/* ---- Skills found in a job post, as if someone went over them with a marker
+   pen. The ones he can't show yet only get a dotted line. ---- */
+.found,
+.missing {
+  color: inherit;
+  background: none;
+}
+.found {
+  margin: 0 -0.14em;
+  padding: 0.05em 0.14em;
+  border-radius: 0.3rem;
+  background: linear-gradient(rgb(var(--mid) / 0.5), rgb(var(--mid) / 0.5)) 0 0 / 100% 100% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.reading .found {
+  animation: marker 320ms ease-out both;
+  animation-delay: calc(var(--i) * 70ms + 200ms);
+}
+@keyframes marker {
+  from {
+    background-size: 0 100%;
+  }
+}
+.missing {
+  text-decoration: underline dotted rgb(var(--soft));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
 }
 
 /* ---- Certificate viewer ---- */
