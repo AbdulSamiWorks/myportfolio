@@ -143,6 +143,23 @@ export const CERTIFICATES: Certificate[] = [
 
 export const PROGRAMS = CERTIFICATES.filter((certificate) => certificate.program);
 
+/** The single courses a visitor sees first: a spread of subjects and schools. */
+const FIRST = [
+  "NW5KZIQZ4407",
+  "2P5XLPZ8SV6L",
+  "E7D611OL49LP",
+  "OE6DO572F9SA",
+  "P1FF5HEYEWA1",
+  "FRDOMJU2FUHU",
+  "CFC2UA9ODHOR",
+  "L4FT4X2P3WOJ",
+];
+
+export const COURSES = [
+  ...FIRST.map((code) => CERTIFICATES.find((certificate) => certificate.code === code)!),
+  ...CERTIFICATES.filter(({ code, program }) => !program && !FIRST.includes(code)),
+];
+
 /** Shown on the research side: how to do research, plus the statistics behind it. */
 export const RESEARCH_TRAINING = CERTIFICATES.filter(
   ({ topic, title }) => topic === "research" || title === "Statistical Inference",

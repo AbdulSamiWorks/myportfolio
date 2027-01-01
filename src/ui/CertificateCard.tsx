@@ -7,22 +7,32 @@ import {
   type Certificate,
 } from "../content/certificates.ts";
 
-/** One certificate as it was issued. Opens larger when pressed. */
+/**
+ * One certificate as it was issued. Opens larger when pressed. With `row`, a
+ * phone shows a small picture beside the words, so a list stays short.
+ */
 export function CertificateCard({
   certificate,
   onOpen,
   eager = false,
+  row = false,
+  detailed = false,
 }: {
   certificate: Certificate;
   onOpen: () => void;
   eager?: boolean;
+  row?: boolean;
+  /** Programmes only: also say what was in it. */
+  detailed?: boolean;
 }) {
   const { title, issuer, date, program } = certificate;
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-surface text-left transition-colors hover:border-ink/40"
+      className={`flex h-full w-full overflow-hidden rounded-xl border border-line bg-surface text-left transition-colors hover:border-ink/40 ${
+        row ? "sm:flex-col" : "flex-col"
+      }`}
     >
       <img
         src={certificateImage(certificate, program ? "full" : "small")}
@@ -31,13 +41,24 @@ export function CertificateCard({
         height={628}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        className="block aspect-[812/628] w-full border-b border-line bg-white object-cover"
+        className={`block border-line bg-white object-cover object-left-top ${
+          row
+            ? "w-[7.4rem] shrink-0 border-r sm:aspect-[812/628] sm:w-full sm:border-b sm:border-r-0"
+            : "aspect-[812/628] w-full border-b"
+        }`}
       />
-      <span className="flex flex-1 flex-col px-3.5 py-3">
-        <span className={`font-medium leading-snug ${program ? "text-[1.05rem]" : "text-[0.97rem]"}`}>{title}</span>
-        <span className="mt-auto pt-1 text-[0.9rem] leading-snug text-soft">
+      <span className={`flex min-w-0 flex-1 flex-col px-3.5 py-3 ${row ? "justify-center sm:justify-start" : ""}`}>
+        <span className={`font-medium leading-snug ${program ? "text-[1.02rem] sm:text-[1.05rem]" : "text-[0.97rem]"}`}>
+          {title}
+        </span>
+        <span className={`pt-1 text-[0.9rem] leading-snug text-soft ${detailed ? "" : row ? "sm:mt-auto" : "mt-auto"}`}>
           {issuer}, {monthAndYear(date)}
         </span>
+        {detailed && program && (
+          <span className="mt-1.5 text-[0.9rem] leading-snug text-soft sm:mt-2.5 sm:text-[1rem] sm:leading-relaxed">
+            {program.about}
+          </span>
+        )}
       </span>
     </button>
   );
